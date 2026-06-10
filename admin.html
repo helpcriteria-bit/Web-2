@@ -1,0 +1,3464 @@
+﻿<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8"/>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Admin — CRITERIA</title>
+
+<link rel="icon" href="Tools/Logo Black.png" type="image/png"/>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+<style>
+
+:root{
+
+  --gold:#f0a500;--gold-border:rgba(240,165,0,0.25);--gold-glow:rgba(240,165,0,0.12);
+
+  --bg:#080808;--bg-2:#0f0f0f;--bg-3:#161616;--bg-card:#111111;
+
+  --text:#f5f5f5;--text-2:#999;--text-3:#555;
+
+  --border:rgba(255,255,255,0.07);--border-hover:rgba(255,255,255,0.13);
+
+  --success:#22c55e;--error:#ef4444;--warn:#f59e0b;
+
+  --font-display:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+
+  --radius:14px;--radius-sm:10px;--radius-lg:22px;
+
+  --sidebar-w:270px;--transition:0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+
+::selection{background:var(--gold);color:#000;}
+
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--text-3);border-radius:2px;}
+
+#loading-screen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.75rem;transition:opacity 0.4s ease,visibility 0.4s ease;}
+#loading-screen.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.loading-logo{font-family:var(--font-display);font-weight:800;font-size:1.4rem;letter-spacing:0.25em;color:var(--text);display:flex;align-items:center;gap:10px;}
+.loading-spinner{width:46px;height:46px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-bar-wrap{width:220px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.loading-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-hover));border-radius:2px;animation:loading-progress 2.5s ease-in-out infinite;}
+@keyframes loading-progress{0%{width:0%;}40%{width:65%;}100%{width:100%;}}
+.loading-text{font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-3);}
+.loading-status{font-size:0.72rem;letter-spacing:0.12em;color:var(--text-3);text-transform:uppercase;opacity:0.8;min-height:18px;text-align:center;}
+.loading-dots span{display:inline-block;animation:dot-pulse 1.4s ease-in-out infinite;}
+.loading-dots span:nth-child(2){animation-delay:0.2s;}
+.loading-dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes dot-pulse{0%,60%,100%{opacity:0.4;}30%{opacity:1;}}
+
+
+
+/* LAYOUT */
+
+.app-shell{display:flex;min-height:100vh;}
+
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--bg-2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;overflow-y:auto;}
+
+.sidebar-top{padding:1.5rem 1.5rem 1rem;border-bottom:1px solid var(--border);}
+
+.sidebar-logo{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:800;font-size:0.95rem;letter-spacing:0.2em;color:var(--text);text-decoration:none;}
+
+.logo-dot{width:7px;height:7px;background:var(--gold);border-radius:50%;animation:pulse 2.5s ease-in-out infinite;}
+
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.4);opacity:0.6;}}
+
+.sidebar-user{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);}
+
+.sb-avatar-wrap{display:flex;align-items:center;gap:0.8rem;}
+
+.sb-avatar{width:42px;height:42px;border-radius:50%;background:var(--gold-glow);border:2px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--gold);}
+
+.sb-name{font-family:var(--font-display);font-weight:700;font-size:0.88rem;margin-bottom:2px;}
+
+.sb-role{font-size:0.7rem;color:var(--gold);letter-spacing:0.1em;text-transform:uppercase;}
+
+.sidebar-nav{padding:1rem 0.75rem;flex:1;}
+
+.nav-label{font-size:0.62rem;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-3);padding:0.5rem 0.75rem;margin-top:0.5rem;}
+
+.nav-item{display:flex;align-items:center;gap:0.75rem;padding:0.75rem;border-radius:var(--radius-sm);text-decoration:none;color:var(--text-2);font-size:0.85rem;transition:all var(--transition);cursor:pointer;position:relative;border:none;background:none;width:100%;}
+
+.nav-item:hover{color:var(--text);background:var(--bg-3);}
+
+.nav-item.active{color:var(--gold);background:var(--gold-glow);}
+
+.nav-item.active::before{content:'';position:absolute;left:0;top:18%;bottom:18%;width:3px;background:var(--gold);border-radius:2px;}
+
+.nav-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--error);color:#fff;font-size:0.6rem;font-weight:700;padding:2px 7px;border-radius:100px;min-width:18px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--error);color:#fff;font-size:0.6rem;font-weight:700;padding:2px 7px;border-radius:100px;min-width:18px;text-align:center;}
+
+.sidebar-bottom{padding:1rem 0.75rem;border-top:1px solid var(--border);}
+
+.nav-item.danger{color:var(--error);}
+
+
+
+/* MAIN */
+
+.main{margin-left:var(--sidebar-w);flex:1;}
+
+.topbar{position:sticky;top:0;z-index:40;padding:0 2.5rem;height:68px;display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,8,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+
+.topbar-title{font-family:var(--font-display);font-weight:700;font-size:1rem;}
+
+.topbar-right{display:flex;align-items:center;gap:0.75rem;}
+
+.tb-btn{padding:9px 18px;border-radius:100px;font-family:var(--font-display);font-weight:600;font-size:0.78rem;border:none;cursor:pointer;transition:all var(--transition);}
+
+.tb-btn.primary{background:var(--gold);color:#000;}
+
+.tb-btn.primary:hover{background:#ffc030;}
+
+.tb-btn.ghost{background:var(--bg-3);color:var(--text-2);border:1px solid var(--border-hover);}
+
+.tb-btn.ghost:hover{color:var(--text);}
+
+.page-content{padding:2rem 2.5rem;max-width:1280px;}
+
+
+
+/* SECTIONS */
+
+.section{display:none;}.section.active{display:block;}
+
+
+
+/* GREETING */
+
+.greeting{margin-bottom:1.75rem;}
+
+.greeting-label{font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-3);margin-bottom:0.35rem;}
+
+.greeting-title{font-family:var(--font-display);font-weight:800;font-size:1.9rem;line-height:1.2;}
+
+.greeting-title span{color:var(--gold);}
+
+
+
+/* STAT CARDS */
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.75rem;}
+
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;transition:border-color var(--transition),transform var(--transition);}
+
+.stat-card:hover{border-color:var(--border-hover);transform:translateY(-1px);}
+
+.stat-card.highlight{border-color:var(--gold-border);background:var(--gold-glow);}
+
+.stat-icon{font-size:1.4rem;margin-bottom:0.75rem;}
+
+.stat-value{font-family:var(--font-display);font-weight:800;font-size:1.8rem;line-height:1;margin-bottom:0.3rem;}
+
+.stat-card.highlight .stat-value{color:var(--gold);}
+
+.stat-label{font-size:0.75rem;color:var(--text-2);}
+
+
+
+/* CHARTS */
+
+.chart-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1.25rem;margin-bottom:1.75rem;}
+
+.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;}
+
+.chart-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;}
+
+.chart-title{font-family:var(--font-display);font-weight:700;font-size:0.92rem;margin-bottom:3px;}
+
+.chart-sub{font-size:0.72rem;color:var(--text-3);}
+
+.chart-period{display:flex;gap:0.5rem;}
+
+.period-btn{padding:6px 14px;border-radius:100px;font-size:0.72rem;font-family:var(--font-display);font-weight:600;border:1px solid var(--border);background:none;color:var(--text-3);cursor:pointer;transition:all 0.2s;}
+
+.period-btn.active{background:var(--gold-glow);border-color:var(--gold-border);color:var(--gold);}
+
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:160px;padding-bottom:28px;position:relative;}
+
+.bar-chart::after{content:'';position:absolute;bottom:28px;left:0;right:0;height:1px;background:var(--border);}
+
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;}
+
+.bar-track{flex:1;width:100%;display:flex;align-items:flex-end;}
+
+.bar-fill{width:100%;border-radius:6px;background:var(--gold-glow);border:1px solid var(--gold-border);transition:height 0.8s ease;position:relative;overflow:hidden;}
+
+.bar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--gold),transparent);opacity:0.4;}
+
+.bar-label{font-size:0.68rem;color:var(--text-3);white-space:nowrap;}
+
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem;}
+
+.donut-svg{transform:rotate(-90deg);}
+
+.donut-legend{width:100%;display:flex;flex-direction:column;gap:0.6rem;}
+
+.legend-item{display:flex;align-items:center;gap:0.7rem;font-size:0.8rem;}
+
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+.legend-label{flex:1;color:var(--text);}
+
+.legend-val{font-family:var(--font-display);font-weight:700;color:var(--text-2);}
+
+
+
+/* INBOX */
+
+.inbox-grid{display:grid;gap:1rem;}
+
+.inbox-card{background:var(--bg-3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;transition:border-color var(--transition);}
+
+.inbox-card:hover{border-color:var(--border-hover);}
+
+.inbox-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:0.875rem;}
+
+.inbox-card-title{font-family:var(--font-display);font-weight:700;font-size:0.96rem;margin-bottom:3px;}
+
+.inbox-card-meta{font-size:0.75rem;color:var(--text-3);}
+
+.inbox-card-body{font-size:0.88rem;color:var(--text-2);line-height:1.65;margin-bottom:1rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+
+.inbox-card-footer{display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;}
+
+.tag{padding:5px 10px;border-radius:999px;font-size:0.72rem;color:var(--text-2);background:var(--bg-2);border:1px solid var(--border);}
+
+.inbox-card-actions{display:flex;gap:0.65rem;margin-left:auto;flex-wrap:wrap;}
+
+
+
+/* BADGES */
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:100px;font-size:0.68rem;font-weight:700;letter-spacing:0.04em;}
+
+.badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+.b-submitted{background:rgba(168,85,247,0.12);color:#a855f7;}
+
+.b-under_review{background:rgba(59,130,246,0.12);color:#60a5fa;}
+
+.b-in_progress{background:rgba(59,130,246,0.15);color:#60a5fa;}
+
+.b-preview_sent{background:rgba(240,165,0,0.12);color:var(--gold);}
+
+.b-revision{background:rgba(251,191,36,0.12);color:var(--warn);}
+
+.b-approved{background:rgba(34,197,94,0.12);color:var(--success);}
+
+.b-payment_pending{background:rgba(239,68,68,0.08);color:var(--error);}
+
+.b-completed{background:rgba(99,102,241,0.12);color:#818cf8;}
+
+.b-rejected{background:rgba(239,68,68,0.12);color:var(--error);}
+
+
+
+/* BUTTONS */
+
+.btn{padding:9px 16px;border-radius:100px;border:none;font-family:var(--font-display);font-weight:700;font-size:0.78rem;cursor:pointer;transition:all var(--transition);white-space:nowrap;}
+
+.btn-gold{background:var(--gold);color:#000;}.btn-gold:hover{background:#ffc030;}
+
+.btn-ghost{background:var(--bg-2);color:var(--text-2);border:1px solid var(--border-hover);}.btn-ghost:hover{color:var(--text);}
+
+.btn-red{background:rgba(239,68,68,0.12);color:var(--error);border:1px solid rgba(239,68,68,0.2);}.btn-red:hover{background:rgba(239,68,68,0.2);}
+
+.btn-blue{background:rgba(59,130,246,0.12);color:#60a5fa;border:1px solid rgba(59,130,246,0.2);}.btn-blue:hover{background:rgba(59,130,246,0.2);}
+
+
+
+/* MODAL */
+
+.overlay{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgba(0,0,0,0.8);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity 0.3s ease;}
+
+.overlay.open{opacity:1;pointer-events:all;}
+
+.modal{width:min(1000px,100%);background:var(--bg-card);border:1px solid var(--border-hover);border-radius:24px;overflow:hidden;display:grid;grid-template-columns:1.05fr 0.95fr;max-height:88vh;min-height:0;transform:translateY(16px);transition:transform 0.35s ease;}
+
+.overlay.open .modal{transform:translateY(0);}
+
+.modal-col{padding:1.75rem;overflow-y:auto;min-height:0;}
+
+.modal-col:first-child{border-right:1px solid var(--border);}
+
+.modal-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border);margin-bottom:1.25rem;}
+
+.modal-title{font-family:var(--font-display);font-weight:700;font-size:1rem;}
+
+.modal-close{background:none;border:none;color:var(--text-2);font-size:1rem;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all var(--transition);}
+
+.modal-close:hover{background:var(--bg-3);color:var(--text);}
+
+.detail-row{margin-bottom:1rem;}
+
+.detail-row.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+
+.detail-label{font-size:0.7rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:0.35rem;}
+
+.detail-value{font-size:0.9rem;color:var(--text);}
+
+.detail-desc{font-size:0.88rem;color:var(--text-2);line-height:1.7;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:1rem;}
+
+.attachments-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0.75rem;margin-top:0.5rem;}
+
+.att-card{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;}
+
+.att-card img,.att-card video{width:100%;height:100px;object-fit:cover;}
+
+.att-card-name{padding:0.5rem 0.6rem;font-size:0.7rem;color:var(--text-3);word-break:break-word;line-height:1.4;}
+
+.att-card a{font-size:0.7rem;color:var(--gold);padding:0 0.6rem 0.5rem;text-decoration:none;display:block;}
+
+.field-input{width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:var(--font-body);font-size:0.88rem;outline:none;transition:border-color var(--transition);}
+
+.field-input:focus{border-color:var(--gold-border);}
+
+.field-textarea{width:100%;min-height:100px;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:var(--font-body);font-size:0.88rem;resize:vertical;outline:none;transition:border-color var(--transition);}
+
+.field-textarea:focus{border-color:var(--gold-border);}
+
+.field-select{width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:var(--font-body);font-size:0.88rem;outline:none;appearance:none;cursor:pointer;}
+
+.field-select:focus{border-color:var(--gold-border);}
+
+.modal-actions{display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border);}
+
+
+
+/* TIMELINE */
+
+.timeline{display:flex;flex-direction:column;gap:0.75rem;margin-top:0.5rem;}
+
+.tl-item{background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:0.875rem 1rem;}
+
+.tl-meta{display:flex;justify-content:space-between;gap:0.5rem;font-size:0.72rem;color:var(--text-3);margin-bottom:0.35rem;flex-wrap:wrap;}
+
+.tl-note{font-size:0.85rem;color:var(--text);}
+
+
+
+/* TABLE */
+
+.table-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.5rem;}
+
+.table-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+
+.table-title{font-family:var(--font-display);font-weight:700;font-size:0.92rem;}
+
+table{width:100%;border-collapse:collapse;}
+
+thead tr{border-bottom:1px solid var(--border);}
+
+th{padding:0.85rem 1.25rem;text-align:left;font-size:0.65rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-3);}
+
+td{padding:1rem 1.25rem;font-size:0.82rem;border-bottom:1px solid var(--border);}
+
+tr:last-child td{border-bottom:none;}
+
+tr:hover td{background:var(--bg-3);cursor:pointer;}
+
+
+
+/* ANALYTICS */
+
+.analytics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.75rem;}
+
+.a-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;}
+
+.a-card-title{font-size:0.72rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.6rem;}
+
+.a-card-val{font-family:var(--font-display);font-weight:800;font-size:1.5rem;margin-bottom:0.3rem;}
+
+.a-card-label{font-size:0.78rem;color:var(--text-2);}
+
+
+
+/* ── AGENTS SECTION ── */
+
+.agents-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+
+.agents-filter{display:flex;gap:0.5rem;flex-wrap:wrap;}
+
+.filter-chip{padding:7px 14px;border-radius:100px;font-size:0.75rem;font-family:var(--font-display);font-weight:600;border:1px solid var(--border);background:none;color:var(--text-3);cursor:pointer;transition:all 0.2s;}
+
+.filter-chip.active{background:var(--gold-glow);border-color:var(--gold-border);color:var(--gold);}
+
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;margin-bottom:2rem;}
+
+.agent-card{background:var(--bg-3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;cursor:pointer;transition:all var(--transition);position:relative;}
+
+.agent-card:hover{border-color:var(--gold-border);transform:translateY(-2px);}
+
+.agent-card-top{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1rem;}
+
+.agent-avatar{width:52px;height:52px;border-radius:50%;background:var(--gold-glow);border:2px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:var(--gold);flex-shrink:0;overflow:hidden;}
+
+.agent-avatar img{width:100%;height:100%;object-fit:cover;}
+
+.agent-name{font-family:var(--font-display);font-weight:700;font-size:0.95rem;margin-bottom:3px;}
+
+.agent-email{font-size:0.72rem;color:var(--text-3);}
+
+.agent-status{position:absolute;top:1.25rem;right:1.25rem;}
+
+.status-online{display:flex;align-items:center;gap:5px;font-size:0.68rem;color:var(--success);}
+
+.status-online-dot{width:7px;height:7px;border-radius:50%;background:var(--success);}
+
+.agent-areas{display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1rem;}
+
+.area-chip{padding:3px 9px;border-radius:100px;font-size:0.68rem;background:var(--bg-2);border:1px solid var(--border);color:var(--text-2);}
+
+.agent-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;margin-bottom:1rem;}
+
+.agent-stat{text-align:center;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.4rem;position:relative;}
+
+.agent-stat-val{font-family:var(--font-display);font-weight:700;font-size:0.95rem;}
+
+.agent-stat-lab{font-size:0.62rem;color:var(--text-3);margin-top:2px;}
+
+.agent-stat-messages .agent-message-pill{position:absolute;top:10px;right:10px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--error);color:#fff;font-size:0.65rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;}
+
+.message-picker-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.48);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem;}
+
+.message-picker-card{width:min(480px,100%);background:var(--bg-card);border:1px solid var(--border);border-radius:18px;overflow:hidden;}
+
+.message-picker-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--border);}
+
+.message-picker-title{font-family:var(--font-display);font-weight:700;font-size:0.95rem;}
+
+.message-picker-list{max-height:320px;overflow:auto;}
+
+.message-picker-item{width:100%;text-align:left;border:none;background:none;padding:1rem 1.25rem;cursor:pointer;outline:none;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--text);}
+
+.message-picker-item:last-child{border-bottom:none;}
+
+.message-picker-item:hover{background:rgba(255,255,255,0.03);}
+
+.message-picker-item-title{font-weight:700;font-size:0.9rem;}
+
+.message-picker-item-meta{font-size:0.78rem;color:var(--text-3);margin-top:5px;}
+
+.message-picker-item-count{font-weight:700;color:var(--gold);font-size:0.9rem;}
+
+.message-picker-empty{padding:2rem 1.25rem;color:var(--text-3);text-align:center;}
+
+/* Star rating */
+
+.stars{display:flex;gap:2px;font-size:0.95rem;}
+
+.star{cursor:pointer;transition:transform 0.15s;}
+
+.star:hover{transform:scale(1.2);}
+
+/* Agent profile modal */
+
+.agent-profile-modal{width:min(860px,100%);}
+
+.profile-header{display:flex;align-items:center;gap:1.5rem;padding:1.5rem;background:var(--bg-2);border-bottom:1px solid var(--border);}
+
+.profile-avatar-lg{width:72px;height:72px;border-radius:50%;background:var(--gold-glow);border:2px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:1.5rem;color:var(--gold);overflow:hidden;flex-shrink:0;}
+
+.profile-avatar-lg img{width:100%;height:100%;object-fit:cover;}
+
+.profile-name{font-family:var(--font-display);font-weight:800;font-size:1.3rem;}
+
+.profile-sub{font-size:0.82rem;color:var(--text-2);margin-top:3px;}
+
+.profile-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);}
+
+.ps{text-align:center;}
+
+.ps-val{font-family:var(--font-display);font-weight:800;font-size:1.4rem;color:var(--gold);}
+
+.ps-lab{font-size:0.7rem;color:var(--text-3);margin-top:2px;}
+
+.profile-body{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--border);}
+
+.profile-col{padding:1.5rem;overflow-y:auto;max-height:420px;}
+
+.profile-col:first-child{border-right:1px solid var(--border);}
+
+.work-item{background:var(--bg-2);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:0.75rem;}
+
+.work-item-title{font-family:var(--font-display);font-weight:600;font-size:0.88rem;margin-bottom:4px;}
+
+.work-item-meta{font-size:0.72rem;color:var(--text-3);}
+
+/* Assign work modal */
+
+.assign-modal{width:min(700px,100%);}
+
+
+
+/* Chat panel */
+
+.chat-panel{display:flex;flex-direction:column;height:400px;}
+
+.chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:0.75rem;padding:1rem;background:var(--bg-2);border-radius:12px;margin-bottom:1rem;}
+
+.chat-msg{max-width:75%;padding:0.75rem 1rem;border-radius:12px;font-size:0.85rem;line-height:1.55;}
+
+.chat-msg.from-admin{background:var(--gold-glow);border:1px solid var(--gold-border);align-self:flex-end;border-bottom-right-radius:3px;}
+
+.chat-msg.from-agent{background:var(--bg-3);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:3px;}
+
+.chat-msg-sender{font-size:0.68rem;color:var(--text-3);margin-bottom:4px;}
+
+.chat-input-row{display:flex;gap:0.75rem;}
+
+.chat-input{flex:1;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:var(--font-body);font-size:0.88rem;outline:none;}
+
+.chat-input:focus{border-color:var(--gold-border);}
+
+
+
+/* WORK SUBMISSION NOTIFICATIONS */
+
+.notifications-panel{position:fixed;top:80px;right:2rem;z-index:9998;display:flex;flex-direction:column;gap:0.75rem;max-width:420px;pointer-events:none;}
+
+.notification-item{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:flex-start;gap:1rem;animation:slideIn 0.4s ease;box-shadow:0 10px 30px rgba(0,0,0,0.3);pointer-events:auto;cursor:pointer;transition:all 0.3s ease;}
+
+.notification-item:hover{border-color:rgba(34,197,94,0.5);background:rgba(34,197,94,0.12);transform:translateX(-4px);}
+
+.notification-icon{font-size:1.5rem;flex-shrink:0;color:var(--success);margin-top:2px;}
+
+.notification-content{flex:1;min-width:0;}
+
+.notification-title{font-family:var(--font-display);font-weight:700;font-size:0.9rem;color:var(--success);margin-bottom:4px;}
+
+.notification-text{font-size:0.82rem;color:var(--text-2);line-height:1.5;margin-bottom:6px;word-break:break-word;}
+
+.notification-time{font-size:0.72rem;color:var(--text-3);}
+
+.notification-close{background:none;border:none;color:var(--text-3);cursor:pointer;font-size:1rem;padding:0;width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:color 0.2s;}
+
+.notification-close:hover{color:var(--text);}
+
+@keyframes slideIn{from{transform:translateX(450px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+
+
+/* TOAST */
+
+.toast-layer{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:9997;display:flex;flex-direction:column;align-items:center;gap:0.5rem;pointer-events:none;}
+
+.toast{background:var(--bg-3);border:1px solid var(--border-hover);border-radius:12px;padding:12px 18px;font-size:0.85rem;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(-40px);transition:all 0.35s var(--transition);pointer-events:auto;}
+
+.toast.show{opacity:1;transform:translateY(0);}
+
+.toast.gold{border-color:var(--gold-border);color:var(--gold);}
+
+.toast.success{border-color:rgba(34,197,94,0.4);color:var(--success);}
+
+.toast.error{border-color:rgba(239,68,68,0.4);color:var(--error);}
+
+.toast-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+
+
+/* REJECT */
+
+.reject-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.82);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s ease;}
+
+.reject-overlay.open{opacity:1;pointer-events:all;}
+
+.reject-modal{background:var(--bg-3);border:1px solid rgba(239,68,68,0.25);border-radius:24px;padding:2.5rem;max-width:400px;width:90%;text-align:center;}
+
+.reject-icon{font-size:3rem;margin-bottom:1rem;}
+
+.reject-title{font-family:var(--font-display);font-weight:700;font-size:1.3rem;margin-bottom:0.5rem;}
+
+.reject-text{font-size:0.88rem;color:var(--text-2);margin-bottom:1.5rem;line-height:1.65;}
+
+.reject-reason{width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:var(--font-body);font-size:0.88rem;resize:none;min-height:80px;outline:none;margin-bottom:1.25rem;}
+
+.reject-reason:focus{border-color:rgba(239,68,68,0.4);}
+
+.reject-actions{display:flex;gap:0.75rem;}
+
+.reject-actions button{flex:1;padding:12px;border-radius:100px;font-family:var(--font-display);font-weight:700;font-size:0.82rem;border:none;cursor:pointer;transition:all var(--transition);}
+
+.reject-confirm{background:var(--error);color:#fff;}.reject-confirm:hover{background:#dc2626;}
+
+.reject-cancel{background:var(--bg-2);color:var(--text);border:1px solid var(--border-hover);}
+
+
+
+/* SUBMISSION CARDS */
+
+.submission-card{background:var(--bg-3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.5rem;transition:border-color var(--transition);cursor:pointer;}
+
+.submission-card:hover{border-color:var(--border-hover);}
+
+.submission-card.accepted{border-color:rgba(34,197,94,0.4);background:rgba(34,197,94,0.04);}
+
+.submission-card.rejected{border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.04);}
+
+.submission-card.revision{border-color:rgba(59,130,246,0.4);background:rgba(59,130,246,0.04);}
+
+.submission-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem;}
+
+.submission-agent-info{font-family:var(--font-display);font-weight:700;font-size:0.96rem;margin-bottom:4px;color:var(--text);}
+
+.submission-work{font-size:0.82rem;color:var(--text-2);margin-bottom:4px;}
+
+.submission-time{font-size:0.72rem;color:var(--text-3);}
+
+.submission-files{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:1rem;margin:1rem 0;}
+
+.submission-files-title{font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:0.75rem;}
+
+.file-link{display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;background:var(--bg-3);border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;text-decoration:none;color:var(--gold);transition:all 0.2s;}
+
+.file-link:hover{border-color:var(--gold-border);background:var(--gold-glow);}
+
+.file-link:last-child{margin-bottom:0;}
+
+.file-icon{font-size:1rem;flex-shrink:0;}
+
+.file-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--gold);}
+
+.file-name{font-size:0.85rem;font-weight:500;word-break:break-word;}
+
+.file-size{font-size:0.72rem;color:var(--text-3);}
+
+.submission-notes{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:1rem;margin:1rem 0;}
+
+.submission-notes-title{font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:0.5rem;}
+
+.submission-notes-text{font-size:0.85rem;color:var(--text-2);line-height:1.6;}
+
+.submission-actions{display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1rem;}
+
+.submission-status-badge{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:100px;font-size:0.7rem;font-weight:700;letter-spacing:0.04em;}
+
+.submission-status-badge.accepted{background:rgba(34,197,94,0.15);color:var(--success);}
+
+.submission-status-badge.rejected{background:rgba(239,68,68,0.15);color:var(--error);}
+
+.submission-status-badge.revision{background:rgba(59,130,246,0.15);color:#60a5fa;}
+
+.submission-status-badge.pending{background:rgba(240,165,0,0.15);color:var(--gold);}
+
+
+
+@media(max-width:1120px){.modal{grid-template-columns:1fr;max-height:calc(100vh - 2rem);}.profile-body{grid-template-columns:1fr;}}
+
+@media(max-width:900px){.stat-grid{grid-template-columns:1fr 1fr;}.chart-grid{grid-template-columns:1fr;}.analytics-grid{grid-template-columns:1fr;}.page-content{padding:1.5rem;}}
+
+@media(max-width:640px){.topbar{padding:0 1rem;}.main{margin-left:0;}.sidebar{transform:translateX(-100%);}.page-content{padding:1rem;}}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="loading-screen">
+  <div class="loading-logo"><div class="logo-dot"></div>CRITERIA-ADMIN</div>
+  <div class="loading-spinner"></div>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+  <div class="loading-text">Initializing<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span></div>
+  <div class="loading-status" id="loading-status">Connecting admin panel</div>
+</div>
+
+<div class="app-shell">
+
+
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+  <div class="sidebar-top">
+
+    <a href="index.html" class="sidebar-logo"><div class="logo-dot"></div>CRITERIA</a>
+
+  </div>
+
+  <div class="sidebar-user">
+
+    <div class="sb-avatar-wrap">
+
+      <div class="sb-avatar">A</div>
+
+      <div><div class="sb-name">Admin</div><div class="sb-role">Studio Owner</div></div>
+
+    </div>
+
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <div class="nav-label">Manage</div>
+
+    <button class="nav-item active" data-sec="dashboard" onclick="switchSection('dashboard',this)"><span class="nav-icon">▦</span> Dashboard</button>
+
+    <button class="nav-item" data-sec="inbox"     onclick="switchSection('inbox',this)"><span class="nav-icon">✉</span> Inbox</button>
+
+    <button class="nav-item" data-sec="completed" onclick="switchSection('completed',this)"><span class="nav-icon">✓</span> Completed Works</button>
+
+    <button class="nav-item" data-sec="agents"    onclick="switchSection('agents',this)"><span class="nav-icon">◎</span> Agents</button>
+
+    <button class="nav-item" data-sec="analytics" onclick="switchSection('analytics',this)"><span class="nav-icon">📊</span> Analytics</button>
+
+  </nav>
+
+  <div class="sidebar-bottom">
+
+    <button class="nav-item" onclick="openChangeCredentials()"><span class="nav-icon">🔑</span> Change Credentials</button>
+
+    <button class="nav-item danger" onclick="adminSignOut()"><span class="nav-icon">→</span> Sign Out</button>
+
+  </div>
+
+</aside>
+
+
+
+<!-- MAIN -->
+
+<main class="main">
+
+  <div class="topbar">
+
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+
+    <div class="topbar-right">
+
+      <button class="tb-btn ghost" onclick="switchSection('inbox',document.querySelector('[data-sec=inbox]'))">Inbox</button>
+
+      <button class="tb-btn primary" onclick="location.href='index.html'">← Site</button>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="page-content">
+
+
+
+    <!-- DASHBOARD -->
+
+    <div class="section active" id="sec-dashboard">
+
+      <div class="greeting">
+
+        <div class="greeting-label">Studio Control</div>
+
+        <div class="greeting-title">Welcome back, <span>Admin</span></div>
+
+      </div>
+
+      <div class="stat-grid">
+
+        <div class="stat-card highlight"><div class="stat-icon">📋</div><div class="stat-value" id="s-total">0</div><div class="stat-label">Total Requests</div></div>
+
+        <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value" id="s-agents">0</div><div class="stat-label">Working Agents</div></div>
+
+        <div class="stat-card"><div class="stat-icon">✓</div><div class="stat-value" id="s-completed">0</div><div class="stat-label">Completed</div></div>
+
+        <div class="stat-card"><div class="stat-icon">₹</div><div class="stat-value" id="s-revenue">₹0</div><div class="stat-label">Revenue Logged</div></div>
+
+      </div>
+
+      <div class="chart-grid">
+
+        <div class="chart-card">
+
+          <div class="chart-header">
+
+            <div><div class="chart-title">Requests Per Month</div><div class="chart-sub">Live trend</div></div>
+
+            <div class="chart-period">
+
+              <button class="period-btn active" onclick="setPeriod(this,'6m')">6M</button>
+
+              <button class="period-btn" onclick="setPeriod(this,'1y')">1Y</button>
+
+            </div>
+
+          </div>
+
+          <div class="bar-chart" id="dash-bar"></div>
+
+        </div>
+
+        <div class="chart-card">
+
+          <div class="chart-header"><div><div class="chart-title">Services Requested</div><div class="chart-sub">Breakdown by type</div></div></div>
+
+          <div class="donut-wrap">
+
+            <svg class="donut-svg" width="120" height="120" viewBox="0 0 120 120" id="dash-donut"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--bg-2)" stroke-width="16"/></svg>
+
+            <div class="donut-legend" id="dash-donut-legend"></div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="table-card">
+
+        <div class="table-header"><div class="table-title">Recent Requests</div><span style="font-size:0.75rem;color:var(--gold);cursor:pointer;" onclick="switchSection('inbox',document.querySelector('[data-sec=inbox]'))">View all →</span></div>
+
+        <table><thead><tr><th>ID</th><th>Project</th><th>Client</th><th>Service</th><th>Status</th><th>Date</th></tr></thead>
+
+        <tbody id="dash-recent"></tbody></table>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- INBOX -->
+
+    <div class="section" id="sec-inbox">
+
+      <div class="greeting">
+
+        <div class="greeting-label">All Submissions</div>
+
+        <div class="greeting-title">Inbox</div>
+
+      </div>
+
+      <div class="inbox-grid" id="inbox-grid">
+
+        <div style="color:var(--text-3);padding:2rem;text-align:center;">Loading…</div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- AGENTS -->
+
+    <div class="section" id="sec-agents">
+
+      <div class="greeting">
+
+        <div class="greeting-label">Team</div>
+
+        <div class="greeting-title">Agents</div>
+
+      </div>
+
+      <div class="agents-toolbar">
+
+        <div class="agents-filter" id="area-filters">
+
+          <button class="filter-chip active" data-area="all" onclick="filterAgents('all',this)">All</button>
+
+          <button class="filter-chip" data-area="poster" onclick="filterAgents('poster',this)">Poster & Graphics</button>
+
+          <button class="filter-chip" data-area="logo" onclick="filterAgents('logo',this)">Logo & Branding</button>
+
+          <button class="filter-chip" data-area="website" onclick="filterAgents('website',this)">Website</button>
+
+          <button class="filter-chip" data-area="video" onclick="filterAgents('video',this)">Video Editing</button>
+
+          <button class="filter-chip" data-area="ui" onclick="filterAgents('ui',this)">UI / Presentations</button>
+
+          <button class="filter-chip" data-area="thumbnail" onclick="filterAgents('thumbnail',this)">Thumbnails</button>
+
+        </div>
+
+      </div>
+
+      <div class="agents-grid" id="agents-grid">
+
+        <div style="color:var(--text-3);padding:2rem;grid-column:1/-1;text-align:center;">No agents registered yet. Agents sign up at agent.html.</div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- COMPLETED WORKS -->
+
+    <div class="section" id="sec-completed">
+
+      <div class="greeting">
+
+        <div class="greeting-label">Agent Submissions</div>
+
+        <div class="greeting-title">Completed Works</div>
+
+      </div>
+
+      <div id="completed-grid">
+
+        <div style="color:var(--text-3);padding:2rem;text-align:center;">Loading submissions…</div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ANALYTICS -->
+
+    <div class="section" id="sec-analytics">
+
+      <div class="greeting">
+
+        <div class="greeting-label">Data</div>
+
+        <div class="greeting-title">Analytics</div>
+
+      </div>
+
+      <div class="analytics-grid">
+
+        <div class="a-card"><div class="a-card-title">Completion Rate</div><div class="a-card-val" id="a-completion">0%</div><div class="a-card-label">of all requests</div></div>
+
+        <div class="a-card"><div class="a-card-title">Total Requests</div><div class="a-card-val" id="a-total">0</div><div class="a-card-label">all time</div></div>
+
+        <div class="a-card"><div class="a-card-title">Top Service</div><div class="a-card-val" id="a-top-service">—</div><div class="a-card-label">most requested</div></div>
+
+        <div class="a-card"><div class="a-card-title">Avg Budget</div><div class="a-card-val" id="a-avg-budget">—</div><div class="a-card-label">per project (INR est.)</div></div>
+
+        <div class="a-card"><div class="a-card-title">Rejection Rate</div><div class="a-card-val" id="a-reject-rate">0%</div><div class="a-card-label">of submitted requests</div></div>
+
+        <div class="a-card"><div class="a-card-title">This Month</div><div class="a-card-val" id="a-this-month">0</div><div class="a-card-label">requests submitted</div></div>
+
+      </div>
+
+      <div class="chart-grid">
+
+        <div class="chart-card">
+
+          <div class="chart-header"><div><div class="chart-title">Monthly Volume</div><div class="chart-sub">Requests per month</div></div></div>
+
+          <div class="bar-chart" id="analytics-bar"></div>
+
+        </div>
+
+        <div class="chart-card">
+
+          <div class="chart-header"><div><div class="chart-title">Service Distribution</div></div></div>
+
+          <div class="donut-wrap">
+
+            <svg class="donut-svg" width="120" height="120" viewBox="0 0 120 120" id="analytics-donut"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--bg-2)" stroke-width="16"/></svg>
+
+            <div class="donut-legend" id="analytics-donut-legend"></div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+  </div>
+
+</main>
+
+</div>
+
+
+
+<!-- REQUEST DETAIL MODAL -->
+
+<div class="overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+
+  <div class="modal" id="modal">
+
+    <div class="modal-col">
+
+      <div class="modal-header">
+
+        <div class="modal-title" id="modal-title">Request Details</div>
+
+        <button class="modal-close" onclick="closeModal()">✕</button>
+
+      </div>
+
+      <div id="modal-left"></div>
+
+    </div>
+
+    <div class="modal-col">
+
+      <div style="font-family:var(--font-display);font-weight:700;font-size:0.9rem;margin-bottom:1rem;">Manage</div>
+
+      <div id="modal-right"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- AGENT PROFILE MODAL -->
+
+<div class="overlay" id="agent-modal-overlay" onclick="handleAgentOverlayClick(event)">
+
+  <div class="modal agent-profile-modal" id="agent-modal" style="grid-template-columns:1fr;width:min(860px,100%);">
+
+    <div style="overflow:hidden;border-radius:24px;">
+
+      <div id="agent-modal-content"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- ASSIGN WORK MODAL -->
+
+<div class="overlay" id="assign-overlay" onclick="handleAssignOverlayClick(event)">
+
+  <div class="modal assign-modal" id="assign-modal" style="display:flex;flex-direction:column;grid-template-columns:none;max-width:700px;width:100%;">
+
+    <div style="padding:1.75rem;overflow-y:auto;">
+
+      <div class="modal-header">
+
+        <div class="modal-title">Assign Work to Agent</div>
+
+        <button class="modal-close" onclick="closeAssign()">✕</button>
+
+      </div>
+
+      <div id="assign-body"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- REJECT CONFIRM -->
+
+<div class="reject-overlay" id="reject-overlay">
+
+  <div class="reject-modal">
+
+    <div class="reject-icon">🚫</div>
+
+    <div class="reject-title">Reject Request?</div>
+
+    <div class="reject-text">This will notify the client. You can provide a reason below.</div>
+
+    <textarea class="reject-reason" id="reject-reason" placeholder="Reason (optional — client will see this)"></textarea>
+
+    <div class="reject-actions">
+
+      <button class="reject-cancel" onclick="closeRejectModal()">Cancel</button>
+
+      <button class="reject-confirm" onclick="confirmReject()">Reject & Notify</button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<div class="notifications-panel" id="notifications-panel"></div>
+
+<div class="toast-layer" id="toast-layer"></div>
+
+
+
+<!-- SUBMISSION REVIEW MODAL -->
+
+<div class="overlay" id="submission-overlay" onclick="handleSubmissionOverlayClick(event)">
+
+  <div class="modal" id="submission-modal" style="grid-template-columns:1fr;width:min(800px,100%);">
+
+    <div style="padding:1.75rem;overflow-y:auto;">
+
+      <div class="modal-header">
+
+        <div class="modal-title">Review Submission</div>
+
+        <button class="modal-close" onclick="closeSubmissionModal()">✕</button>
+
+      </div>
+
+      <div id="submission-modal-content"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- SUBMISSION ACTION MODAL -->
+
+<div class="overlay" id="action-overlay" onclick="handleActionOverlayClick(event)">
+
+  <div class="modal" id="action-modal" style="grid-template-columns:1fr;width:min(500px,100%);max-height:60vh;display:flex;flex-direction:column;">
+
+    <div style="padding:1.75rem;overflow-y:auto;flex:1;">
+
+      <div class="modal-header">
+
+        <div class="modal-title" id="action-title">Send Message</div>
+
+        <button class="modal-close" onclick="closeActionModal()">✕</button>
+
+      </div>
+
+      <div class="detail-row">
+
+        <div class="detail-label" id="action-label">Message to Agent</div>
+
+        <textarea class="field-textarea" id="action-message" placeholder="Type your message here…" style="min-height:120px;"></textarea>
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button class="btn btn-gold" id="action-confirm-btn" onclick="confirmSubmissionAction()">Send</button>
+
+        <button class="btn btn-ghost" onclick="closeActionModal()">Cancel</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<script type="module">
+
+import { initializeApp }  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+
+import { getAuth, onAuthStateChanged, signOut, signInAnonymously }
+
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+import {
+
+  getFirestore, collection, query, where, orderBy, onSnapshot,
+
+  doc, addDoc, updateDoc, getDoc, getDocs, serverTimestamp, setDoc
+
+} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+
+
+// ── ADMIN FIREBASE (same project, new appId web:6b9d…) ──
+
+const adminConfig = {
+
+  apiKey:"AIzaSyC5PXHOl3UYhsWImZBKXYXbikYASWVC-7Y",
+
+  authDomain:"criteria-18e9d.firebaseapp.com",
+
+  projectId:"criteria-18e9d",
+
+  storageBucket:"criteria-18e9d.firebasestorage.app",
+
+  messagingSenderId:"427729441325",
+
+  appId:"1:427729441325:web:6b9d30862cc6e1d5c65ea4",
+
+  measurementId:"G-BXTE9Y035G"
+
+};
+
+// ── AGENT FIREBASE (same project, agent appId web:2fb1…) ──
+
+const agentConfig = {
+
+  apiKey:"AIzaSyC5PXHOl3UYhsWImZBKXYXbikYASWVC-7Y",
+
+  authDomain:"criteria-18e9d.firebaseapp.com",
+
+  projectId:"criteria-18e9d",
+
+  storageBucket:"criteria-18e9d.firebasestorage.app",
+
+  messagingSenderId:"427729441325",
+
+  appId:"1:427729441325:web:2fb16b7edd3cda9dc65ea4",
+
+  measurementId:"G-ZW3M475J6L"
+
+};
+
+const adminApp  = initializeApp(adminConfig, 'admin-panel');
+
+const adminAuth = getAuth(adminApp);
+
+const adminDb   = getFirestore(adminApp);
+
+const agentDb   = adminDb; // same db, same auth
+
+
+
+const state = {
+
+  requests:[], agents:[], period:'6m',
+
+  rejectId:null, selectedAgentId:null, assignRequestId:null,
+
+  chatListeners:{}, currentChatAgentId:null, currentChatAssignId:null,
+  agentUnread:{}, agentMessageMeta:{}, agentChatListeners:{},
+
+  submissions:[], currentSubmission:null, submissionAction:null
+
+};
+
+
+
+const STATUS_META = {
+
+  submitted:['b-submitted','Submitted'],under_review:['b-under_review','Under Review'],
+
+  in_progress:['b-in_progress','In Progress'],preview_sent:['b-preview_sent','Preview Sent'],
+
+  revision:['b-revision','Revision'],approved:['b-approved','Approved'],
+
+  payment_pending:['b-payment_pending','Payment Pending'],completed:['b-completed','Completed'],
+
+  rejected:['b-rejected','Rejected']
+
+};
+
+const SERVICE_LABELS = {poster:'Poster & Graphics',logo:'Logo & Branding',thumbnail:'Thumbnails',website:'Websites',video:'Video Editing',ui:'UI / Presentations'};
+
+const COLORS = ['#f0a500','#4f8ef7','#a78bfa','#22c55e','#ef4444','#f59e0b','#ec4899'];
+
+let initialRequestsReady = false;
+let initialAgentsReady = false;
+
+
+
+function formatTimeOnly(ts) {
+
+  if (!ts) return '—';
+
+  let date;
+
+  if (typeof ts === 'object' && ts.toDate) {
+
+    date = ts.toDate();
+
+  } else if (typeof ts === 'number') {
+
+    date = new Date(ts * 1000);
+
+  } else {
+
+    date = new Date(ts);
+
+  }
+
+  return date.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+
+}
+
+
+
+function formatDuration(startTs, endTs) {
+
+  const start = startTs ? new Date(startTs) : null;
+
+  const end = endTs ? new Date(endTs) : new Date();
+
+  if (!start || isNaN(start.getTime())) return 'Unknown';
+
+  let diff = Math.max(0, end.getTime() - start.getTime());
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+  diff -= days * (1000 * 60 * 60 * 24);
+
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+
+  const minutes = Math.floor((diff - hours * (1000 * 60 * 60)) / (1000 * 60));
+
+  const parts = [];
+
+  if (days) parts.push(`${days} day${days !== 1 ? 's' : ''}`);
+
+  if (hours) parts.push(`${hours} hour${hours !== 1 ? 's' : ''}`);
+
+  if (!parts.length) parts.push(`${minutes} min`);
+
+  return parts.join(' ');
+
+}
+
+
+
+function updateLoadingStatus(message) {
+  const statusEl = document.getElementById('loading-status');
+  if (statusEl) statusEl.textContent = message;
+}
+
+function hideLoading() {
+  updateLoadingStatus('Ready');
+  setTimeout(() => {
+    document.getElementById('loading-screen')?.classList.add('hidden');
+  }, 500);
+}
+
+function tryHideLoading() {
+  if (initialRequestsReady && initialAgentsReady) {
+    hideLoading();
+  }
+}
+
+
+// ── AUTH GUARD ──
+
+let authChecked = false;
+
+onAuthStateChanged(adminAuth, user => {
+
+  if (authChecked) return;
+
+  authChecked = true;
+
+  updateLoadingStatus('Checking admin credentials');
+
+  if (localStorage.getItem('criteria-admin-auth') !== '1') { window.location.href='admin-login.html'; return; }
+
+  if (!user) {
+
+    updateLoadingStatus('Signing in anonymously');
+
+    signInAnonymously(adminAuth).catch(() => { localStorage.removeItem('criteria-admin-auth'); window.location.href='admin-login.html'; });
+
+    return;
+
+  }
+
+  updateLoadingStatus('Authenticated — loading admin data');
+
+  loadRequests();
+
+  loadAgents();
+
+});
+
+
+
+// ── REQUESTS LISTENER ──
+
+function loadRequests() {
+
+  onSnapshot(query(collection(adminDb,'requests'),orderBy('submittedAt','desc')), snap => {
+
+    state.requests = snap.docs.map(d=>({id:d.id,...d.data()}));
+
+    renderAll();
+    if (!initialRequestsReady) {
+      initialRequestsReady = true;
+      updateLoadingStatus('Requests loaded');
+      tryHideLoading();
+    }
+
+  });
+
+  listenToAllSubmissions();
+
+}
+
+
+
+// ── LISTEN TO ALL AGENT SUBMISSIONS ──
+
+function listenToAllSubmissions() {
+
+  onSnapshot(collection(agentDb,'agents'), agentsSnap => {
+
+    const allSubmissions = [];
+
+    let processed = 0;
+
+    const totalAgents = agentsSnap.docs.length;
+
+    if (totalAgents === 0) { state.submissions = []; renderCompletedWorks(); return; }
+
+    
+
+    agentsSnap.docs.forEach(agentDoc => {
+
+      const agentId = agentDoc.id;
+
+      const agentData = agentDoc.data();
+
+      
+
+      onSnapshot(collection(agentDb, `agents/${agentId}/assignments`), assignmentsSnap => {
+
+        assignmentsSnap.docs.forEach(assignDoc => {
+
+          const assignment = assignDoc.data();
+
+          if (assignment.status === 'completed' && assignment.deliverables && assignment.deliverables.length > 0) {
+
+            allSubmissions.push({
+
+              id: assignDoc.id,
+
+              agentId: agentId,
+
+              agentName: agentData.name || 'Unknown Agent',
+
+              agentEmail: agentData.email || '',
+
+              submissionStatus: assignment.submissionStatus || 'pending',
+
+              ...assignment,
+
+              startedAt: assignment.startedAt || assignment.assignedAt || assignment.assignedOn || assignment.createdAt || null,
+
+              completedAt: assignment.completedAt || new Date().toISOString()
+
+            });
+
+          }
+
+        });
+
+        
+
+        processed++;
+
+        if (processed === totalAgents) {
+
+          state.submissions = allSubmissions.sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
+
+          renderCompletedWorks();
+
+        }
+
+      });
+
+    });
+
+  });
+
+}
+
+
+
+// ── RENDER COMPLETED WORKS ──
+
+function renderCompletedWorks() {
+
+  const grid = document.getElementById('completed-grid');
+
+  if (!state.submissions.length) {
+
+    grid.innerHTML = '<div style="color:var(--text-3);padding:3rem;text-align:center;">No submissions yet.</div>';
+
+    return;
+
+  }
+
+  
+
+  grid.innerHTML = state.submissions.map(sub => {
+
+    const statusClass = sub.submissionStatus || 'pending';
+
+    const statusText = {
+
+      pending: 'Pending Review',
+
+      accepted: 'Accepted',
+
+      rejected: 'Rejected',
+
+      revision: 'Revision Requested'
+
+    }[statusClass] || 'Pending Review';
+
+    
+
+    const statusBadge = `<div class="submission-status-badge ${statusClass}">${statusText}</div>`;
+
+    const completedDate = new Date(sub.completedAt);
+
+    const dateStr = completedDate.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+
+    const timeStr = completedDate.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+
+    
+
+    const filesHtml = (sub.deliverables || []).map(file => {
+
+      const ext = (file.name || '').split('.').pop().toLowerCase();
+
+      const icons = {
+
+        pdf: '📄', mp4: '🎬', mov: '🎬', avi: '🎬', zip: '📦', 
+
+        psd: '🎨', ai: '🎨', fig: '🎨', jpg: '🖼️', png: '🖼️',
+
+        gif: '🖼️', webp: '🖼️'
+
+      };
+
+      const icon = icons[ext] || '📁';
+
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+
+      return `<a href="${file.url}" target="_blank" class="file-link">
+        <div class="file-icon">${icon}</div>
+        <div class="file-info">
+          <div class="file-name">${escHtml(file.name)}</div>
+          <div class="file-size">${sizeMB}MB</div>
+        </div>
+      </a>`;
+
+    }).join('');
+
+    
+
+    return `<div class="submission-card ${statusClass}" onclick="openSubmissionModal('${sub.id}','${sub.agentId}')">
+
+      <div class="submission-header">
+
+        <div>
+
+          <div class="submission-agent-info">${escHtml(sub.agentName)}</div>
+
+          <div class="submission-work">${escHtml(sub.title || 'Untitled Work')}</div>
+
+          <div class="submission-time">${dateStr} at ${timeStr}</div>
+
+        </div>
+
+        <div>${statusBadge}</div>
+
+      </div>
+
+      ${sub.deliverables && sub.deliverables.length > 0 ? `<div class="submission-files">
+
+        <div class="submission-files-title">${sub.deliverables.length} File(s)</div>
+
+        ${filesHtml}
+
+      </div>` : ''}
+
+      ${sub.agentNotes ? `<div class="submission-notes">
+
+        <div class="submission-notes-title">Agent Notes</div>
+
+        <div class="submission-notes-text">${escHtml(sub.agentNotes)}</div>
+
+      </div>` : ''}
+
+    </div>`;
+
+  }).join('');
+
+}
+
+
+
+// ── OPEN SUBMISSION MODAL ──
+
+window.openSubmissionModal = function(submissionId, agentId) {
+
+  const sub = state.submissions.find(s => s.id === submissionId && s.agentId === agentId);
+
+  if (!sub) return;
+
+  
+
+  state.currentSubmission = sub;
+
+  
+
+  const filesHtml = (sub.deliverables || []).map(file => {
+
+    const ext = (file.name || '').split('.').pop().toLowerCase();
+
+    const icons = {pdf:'📄', mp4:'🎬', mov:'🎬', avi:'🎬', zip:'📦', psd:'🎨', ai:'🎨', fig:'🎨', jpg:'🖼️', png:'🖼️', gif:'🖼️', webp:'🖼️'};
+
+    const icon = icons[ext] || '📁';
+
+    const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+
+    return `<a href="${file.url}" target="_blank" class="file-link">
+      <div class="file-icon">${icon}</div>
+      <div class="file-info">
+        <div class="file-name">${escHtml(file.name)}</div>
+        <div class="file-size">${sizeMB}MB</div>
+      </div>
+    </a>`;
+
+  }).join('');
+
+  
+
+  const completedDate = new Date(sub.completedAt);
+
+  const dateStr = completedDate.toLocaleDateString('en-IN', {weekday:'short', day:'2-digit', month:'short', year:'numeric'});
+
+  const timeStr = completedDate.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+
+  
+
+  const statusClass = sub.submissionStatus || 'pending';
+
+  const statusText = {pending:'Pending Review', accepted:'Accepted', rejected:'Rejected', revision:'Revision Requested'}[statusClass] || 'Pending Review';
+
+  
+
+  document.getElementById('submission-modal-content').innerHTML = `
+
+    <div class="detail-row two">
+
+      <div>
+
+        <div class="detail-label">Agent</div>
+
+        <div class="detail-value">${escHtml(sub.agentName)}</div>
+
+      </div>
+
+      <div>
+
+        <div class="detail-label">Submitted</div>
+
+        <div class="detail-value">${dateStr} <br/> ${timeStr}</div>
+
+      </div>
+
+    </div>
+
+    <div class="detail-row two">
+
+      <div>
+
+        <div class="detail-label">Work Title</div>
+
+        <div class="detail-value">${escHtml(sub.title || '—')}</div>
+
+      </div>
+
+      <div>
+
+        <div class="detail-label">Status</div>
+
+        <div class="detail-value"><div class="submission-status-badge ${statusClass}">${statusText}</div></div>
+
+      </div>
+
+    </div>
+
+    <div class="detail-row">
+
+      <div class="detail-label">Time to complete</div>
+
+      <div class="detail-value">${formatDuration(sub.startedAt, sub.completedAt)}</div>
+
+    </div>
+
+    ${sub.description ? `<div class="detail-row"><div class="detail-label">Description</div><div class="detail-desc">${escHtml(sub.description)}</div></div>` : ''}
+
+    ${sub.agentNotes ? `<div class="detail-row"><div class="detail-label">Agent Notes</div><div class="detail-desc">${escHtml(sub.agentNotes)}</div></div>` : ''}
+
+    <div class="detail-row">
+
+      <div class="detail-label">Submitted Files (${sub.deliverables ? sub.deliverables.length : 0})</div>
+
+      <div class="submission-files" style="margin:0.75rem 0 0 0;background:transparent;border:none;padding:0;">
+
+        ${filesHtml}
+
+      </div>
+
+    </div>
+
+    <div class="submission-actions">
+
+      ${statusClass === 'pending' ? `
+
+        <button class="btn" style="background:rgba(34,197,94,0.12);color:var(--success);border:1px solid rgba(34,197,94,0.2);" onclick="openActionModal('accepted','✓ Approved')">Accept</button>
+
+        <button class="btn btn-blue" style="background:rgba(59,130,246,0.12);color:#60a5fa;border:1px solid rgba(59,130,246,0.2);" onclick="openActionModal('revision','Revision Requested')">Request Revision</button>
+
+        <button class="btn btn-red" style="background:rgba(239,68,68,0.12);color:var(--error);border:1px solid rgba(239,68,68,0.2);" onclick="openActionModal('rejected','✕ Rejected')">Reject</button>
+
+      ` : statusClass === 'accepted' ? `
+
+        <button class="btn btn-blue" style="background:rgba(59,130,246,0.12);color:#60a5fa;border:1px solid rgba(59,130,246,0.2);" onclick="openActionModal('revision','Revision Requested')">Request Revision</button>
+
+        <button class="btn btn-red" style="background:rgba(239,68,68,0.12);color:var(--error);border:1px solid rgba(239,68,68,0.2);" onclick="openActionModal('rejected','✕ Rejected')">Reject</button>
+
+      ` : statusClass === 'revision' ? `
+
+        <button class="btn btn-gold" style="background:rgba(34,197,94,0.12);color:var(--success);border:1px solid rgba(34,197,94,0.2);" onclick="openActionModal('accepted','✓ Approved')">Approve</button>
+
+        <button class="btn btn-red" style="background:rgba(239,68,68,0.12);color:var(--error);border:1px solid rgba(239,68,68,0.2);" onclick="openActionModal('rejected','✕ Rejected')">Reject</button>
+
+      ` : `
+
+        <button class="btn btn-blue" onclick="openActionModal('revision','Revision Requested')">Request Revision</button>
+
+      `}
+
+    </div>`;
+
+  document.getElementById('submission-overlay').classList.add('open');
+
+};
+
+
+
+window.openActionModal = function(action, label) {
+
+  state.submissionAction = action;
+
+  document.getElementById('action-title').textContent = label || 'Send Message';
+
+  document.getElementById('action-label').textContent = action === 'rejected' ? 'Rejection Reason' : action === 'revision' ? 'Revision Notes' : 'Message to Agent';
+
+  document.getElementById('action-message').value = '';
+
+  document.getElementById('action-overlay').classList.add('open');
+
+  document.getElementById('action-message')?.focus();
+
+};
+
+
+
+window.confirmSubmissionAction = async function() {
+
+  const message = document.getElementById('action-message').value.trim();
+
+  const sub = state.currentSubmission;
+
+  if (!sub) return;
+
+  const action = state.submissionAction;
+
+  const actionMap = {
+
+    accepted: { type:'submission_accepted', color:'green', icon:'✓' },
+
+    rejected: { type:'submission_rejected', color:'red', icon:'✕' },
+
+    revision: { type:'submission_revision', color:'blue', icon:'⟳' }
+
+  };
+
+  const actionInfo = actionMap[action];
+
+  if (!actionInfo) return;
+
+  try {
+
+    await updateDoc(doc(agentDb, `agents/${sub.agentId}/assignments`, sub.id), {
+
+      submissionStatus: action,
+
+      submissionReview: { action, message, reviewedAt: new Date().toISOString(), reviewedBy: 'admin' }
+
+    });
+
+    await addDoc(collection(agentDb, `agents/${sub.agentId}/notifications`), {
+
+      type: actionInfo.type,
+
+      message: message || `Your submission has been ${action}.`,
+
+      action: action,
+
+      assignmentId: sub.id,
+
+      title: sub.title,
+
+      timestamp: serverTimestamp(),
+
+      read: false,
+
+      color: actionInfo.color,
+
+      icon: actionInfo.icon
+
+    });
+
+    closeActionModal();
+
+    closeSubmissionModal();
+
+    showToast(`Submission ${action}! Agent notified.`, 'success');
+
+    renderCompletedWorks();
+
+  } catch(e) {
+
+    console.error('Error updating submission:', e);
+
+    showToast('Error: ' + (e.message || 'Unknown error'), 'error');
+
+  }
+
+};
+
+
+
+window.closeSubmissionModal = () => document.getElementById('submission-overlay').classList.remove('open');
+
+window.handleSubmissionOverlayClick = e => { if (e.target===document.getElementById('submission-overlay')) closeSubmissionModal(); };
+
+
+
+// ── AGENTS LISTENER (reads from agentDb) ──
+
+function updateAdminNotificationIcon() {
+  const btn = document.getElementById('admin-notif-btn');
+  if (!btn) return;
+  if (!adminDesktopNotificationsSupported) {
+    btn.style.display = 'none';
+    return;
+  }
+  if (adminDesktopNotificationPermission === 'granted') {
+    btn.textContent = '🔔';
+    btn.title = 'Desktop notifications enabled';
+  } else if (adminDesktopNotificationPermission === 'denied') {
+    btn.textContent = '🔕';
+    btn.title = 'Desktop notifications blocked';
+  } else {
+    btn.textContent = '🔔 Enable';
+    btn.title = 'Enable desktop notifications';
+  }
+}
+
+window.requestAdminNotificationPermission = function() {
+  if (!adminDesktopNotificationsSupported) {
+    showToast('Browser notifications are not supported here.', 'error');
+    return;
+  }
+  Notification.requestPermission().then(permission => {
+    adminDesktopNotificationPermission = permission;
+    updateAdminNotificationIcon();
+    if (permission === 'granted') showToast('Desktop notifications enabled.', 'success');
+    else if (permission === 'denied') showToast('Desktop notifications blocked.', 'error');
+  });
+};
+
+function showAdminDesktopNotification(title, body) {
+  if (adminDesktopNotificationPermission !== 'granted') return;
+  try {
+    new Notification(title, { body, icon: 'Tools/Logo Black.png' });
+  } catch(e) {
+    console.error('Desktop notification failed', e);
+  }
+}
+
+function loadAgents() {
+
+  onSnapshot(collection(agentDb,'agents'), snap => {
+
+    state.agents = snap.docs.map(d=>({id:d.id,...d.data()}));
+
+    renderAgents('all');
+    if (!initialAgentsReady) {
+      initialAgentsReady = true;
+      updateLoadingStatus('Admin dashboard loaded');
+      tryHideLoading();
+    }
+
+    document.getElementById('s-agents').textContent = state.agents.filter(a=>a.status==='active').length;
+
+    // Listen for work submissions and unread agent chat for each agent
+
+    state.agents.forEach(agent => {
+      listenAgentNotifications(agent.id);
+      listenAgentChats(agent.id);
+    });
+    updateAdminNotificationIcon();
+
+  });
+
+}
+
+
+
+// ── LISTEN FOR WORK SUBMISSIONS FROM AGENTS ──
+
+function listenAgentNotifications(agentId) {
+
+  try {
+
+    let initialSnapshot = true;
+
+    const seenNotifications = new Set();
+
+    onSnapshot(collection(agentDb,`agents/${agentId}/notifications`), snap => {
+const unreadCount = snap.docs.filter(d => {
+const data = d.data();
+return !data.read && data.forAdmin;
+}).length;
+state.agentUnread[agentId] = unreadCount;
+updateAdminNotificationBadge();
+
+      snap.docChanges().forEach(change => {
+
+        if (change.type !== 'added') return;
+
+        const docId = change.doc.id;
+
+        if (seenNotifications.has(docId)) return;
+
+        seenNotifications.add(docId);
+
+        if (initialSnapshot) return;
+
+        const notif = change.doc.data();
+
+        // Show notification only for work submissions
+
+        if (notif.type === 'work_submitted_by_agent' && notif.forAdmin) {
+          updateDoc(change.doc.ref, { read: true }).catch(e => console.error('Error marking admin notification read:', e));
+
+          showWorkSubmissionNotification(notif, agentId);
+          showAdminDesktopNotification('New work submission', `${notif.agentName || 'Agent'} submitted work for ${notif.title || 'assignment'}`);
+        }
+
+      });
+
+      initialSnapshot = false;
+
+    });
+
+  } catch(e) { console.error('Error listening to agent notifications:', e); }
+
+}
+
+
+
+function listenAgentChats(agentId) {
+  if (!state.agentChatListeners) state.agentChatListeners = {};
+  if (state.agentChatListeners[agentId]) return;
+
+  state.agentChatListeners[agentId] = onSnapshot(
+    query(collection(agentDb,`agents/${agentId}/chat`), orderBy('timestamp','asc')),
+    snap => {
+      const prevMeta = state.agentMessageMeta[agentId] || { threads: [] };
+      const prevThreadCounts = new Map(prevMeta.threads.map(t => [t.assignId === null ? 'general' : t.assignId, t.count]));
+      const threadMap = new Map();
+      let totalMessages = 0;
+      snap.docs.forEach(doc => {
+        const data = doc.data();
+        if (data.sender !== 'agent') return;
+        totalMessages++;
+        const assignId = data.assignId ?? null;
+        if (!data.read) {
+          const key = assignId === null ? 'general' : assignId;
+          const existing = threadMap.get(key) || { assignId, count: 0 };
+          existing.count++;
+          threadMap.set(key, existing);
+        }
+      });
+      const threads = Array.from(threadMap.values()).map(thread => ({
+        assignId: thread.assignId,
+        count: thread.count,
+        title: getChatThreadTitle(state.agents.find(a=>a.id===agentId), thread.assignId)
+      }));
+      const totalUnread = threads.reduce((sum, t) => sum + t.count, 0);
+      state.agentMessageMeta[agentId] = { total: totalUnread, threads };
+      const agent = state.agents.find(a=>a.id===agentId);
+      if (agent) {
+        agent.messageCount = totalUnread;
+        agent.messageTotal = totalMessages;
+      }
+      if (adminChatNotificationInit) {
+        threads.forEach(thread => {
+          const key = thread.assignId === null ? 'general' : thread.assignId;
+          const oldCount = prevThreadCounts.get(key) || 0;
+          if (thread.count > oldCount) {
+            showAdminDesktopNotification('New agent message', `${agent?.name || 'Agent'} has ${thread.count-oldCount} new message(s) in ${thread.title}`);
+          }
+        });
+      }
+      renderAgents('all');
+      adminChatNotificationInit = true;
+    }
+  );
+}
+
+function getChatThreadTitle(agent, assignId) {
+  if (!assignId) return 'General Chat';
+  const request = state.requests.find(r => r.id===assignId || r.requestId===assignId);
+  if (request) return request.projectTitle || `Work ${request.requestId||assignId.slice(0,8)}`;
+  const assignedWork = agent?.assignedWork||[];
+  const work = assignedWork.find(w=>w.requestId===assignId || w.id===assignId);
+  if (work) return work.title || 'Work Chat';
+  return `Work Chat #${assignId.slice(0,8)}`;
+}
+
+window.openAgentMessagePicker = function(agentId) {
+  const meta = state.agentMessageMeta?.[agentId] || { total:0, threads:[] };
+  const agent = state.agents.find(a=>a.id===agentId) || {};
+  const existing = document.getElementById('message-picker-overlay');
+  if (existing) existing.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'message-picker-overlay';
+  overlay.className = 'message-picker-overlay';
+  overlay.innerHTML = `
+    <div class="message-picker-card">
+      <div class="message-picker-header">
+        <div class="message-picker-title">Select work chat — ${escHtml(agent.name||'Agent')}</div>
+        <button class="btn btn-ghost" style="font-size:1rem;padding:0 0.5rem;" onclick="document.getElementById('message-picker-overlay')?.remove()">✕</button>
+      </div>
+      <div class="message-picker-list">
+        ${meta.total ? meta.threads.map(thread => `
+          <button type="button" class="message-picker-item" data-assign="${thread.assignId||''}">
+            <div>
+              <div class="message-picker-item-title">${escHtml(thread.title)}</div>
+              <div class="message-picker-item-meta">${thread.count} unread message${thread.count===1?'':'s'}</div>
+            </div>
+            <div class="message-picker-item-count">${thread.count}</div>
+          </button>`).join('') : `<div class="message-picker-empty">No unread agent messages yet.</div>`}
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelectorAll('.message-picker-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const assignId = btn.dataset.assign || null;
+      document.getElementById('message-picker-overlay')?.remove();
+      openChat(agentId, assignId);
+    });
+  });
+};
+
+async function markAgentChatRead(agentId, assignId = null) {
+  try {
+    const chatRef = collection(agentDb,`agents/${agentId}/chat`);
+    let q;
+    if (assignId === undefined) {
+      q = query(chatRef, where('sender','==','agent'), where('read','==',false));
+    } else if (assignId === null) {
+      q = query(chatRef, where('sender','==','agent'), where('read','==',false), where('assignId','==',null));
+    } else {
+      q = query(chatRef, where('sender','==','agent'), where('read','==',false), where('assignId','==',assignId));
+    }
+    const snap = await getDocs(q);
+    snap.docs.forEach(doc => {
+      updateDoc(doc.ref, { read:true }).catch(e=>console.error('Error marking agent chat read:', e));
+    });
+  } catch(e) {
+    console.error('Error marking agent chat read:', e);
+  }
+}
+
+// ── DISPLAY WORK SUBMISSION NOTIFICATION ──
+
+
+function updateAdminNotificationBadge() {
+  const total = Object.values(state.agentUnread || {}).reduce((sum, value) => sum + (value || 0), 0);
+  const badge = document.getElementById('admin-notif-badge');
+  if (!badge) return;
+  if (total > 0) {
+    badge.textContent = total;
+    badge.style.display = '';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+function showWorkSubmissionNotification(notif, agentId) {
+
+  const agent = state.agents.find(a=>a.id===agentId);
+
+  const agentName = agent?.name || 'Agent';
+
+  const assignId = notif.assignId;
+
+  const filesCount = notif.filesCount || 0;
+
+  const totalSize = notif.totalSize || 0;
+
+  const sizeMB = totalSize ? (totalSize / (1024 * 1024)).toFixed(1) : '0';
+
+  
+
+  const panel = document.getElementById('notifications-panel');
+
+  const notifEl = document.createElement('div');
+
+  const timestamp = new Date();
+
+  const timeStr = timestamp.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+
+  
+
+  notifEl.className = 'notification-item';
+
+  notifEl.innerHTML = `
+
+    <div class="notification-icon">✓</div>
+
+    <div class="notification-content">
+
+      <div class="notification-title">Work Submitted</div>
+
+      <div class="notification-text"><strong>${escHtml(agentName)}</strong> has submitted work<br/>${filesCount} file(s) • ${sizeMB}MB</div>
+
+      <div class="notification-time">${timeStr}</div>
+
+    </div>
+
+    <button class="notification-close" onclick="this.parentElement.remove()">✕</button>`;
+
+  
+
+  notifEl.onclick = (e) => {
+
+    if (e.target.closest('.notification-close')) return;
+
+    const req = state.requests.find(r => r.id === notif.requestId);
+
+    if (req) openModal(req.id);
+
+  };
+
+  
+
+  panel.appendChild(notifEl);
+
+  
+
+  // Auto-remove after 8 seconds
+
+  setTimeout(() => {
+
+    if (notifEl.parentElement) {
+
+      notifEl.style.animation = 'slideIn 0.4s ease reverse';
+
+      setTimeout(() => notifEl.remove(), 400);
+
+    }
+
+  }, 8000);
+
+}
+
+
+
+function renderAll() {
+
+  updateStats();
+
+  renderInbox();
+
+  renderRecentTable();
+
+  renderCharts();
+
+  renderAnalytics();
+
+}
+
+
+
+// ── STATS ──
+
+function updateStats() {
+
+  const r = state.requests;
+
+  document.getElementById('s-total').textContent     = r.length;
+
+  document.getElementById('s-completed').textContent = r.filter(x=>x.status==='completed').length;
+
+  const revenue = r.reduce((s,x)=>s+(x.paymentAmount||0),0);
+
+  document.getElementById('s-revenue').textContent   = '₹'+revenue.toLocaleString('en-IN');
+
+}
+
+
+
+// ── INBOX ──
+
+function renderInbox() {
+
+  const grid = document.getElementById('inbox-grid');
+
+  if (!state.requests.length) { grid.innerHTML='<div style="color:var(--text-3);padding:3rem;text-align:center;">No requests yet.</div>'; return; }
+
+  grid.innerHTML = state.requests.map(req=>`
+
+    <div class="inbox-card" id="icard-${req.id}">
+
+      <div class="inbox-card-header">
+
+        <div>
+
+          <div class="inbox-card-title">${escHtml(req.projectTitle||'Untitled')}</div>
+
+          <div class="inbox-card-meta">${escHtml(req.clientEmail||req.clientName||'Unknown')} · ${req.requestId||req.id} · ${fmtDate(req.submittedAt)}</div>
+
+        </div>
+
+        <div>${badge(req.status)}</div>
+
+      </div>
+
+      <div class="inbox-card-body">${escHtml(req.description||'No description.')}</div>
+
+      <div class="inbox-card-footer">
+
+        <span class="tag">${SERVICE_LABELS[req.services?.[0]]||req.services?.[0]||'—'}</span>
+
+        ${req.budget?`<span class="tag">${req.budgetCurrency||'INR'} ${Number(req.budget).toLocaleString('en-IN')}</span>`:''}
+
+        ${req.aiUsage?`<span class="tag">AI ${Number(req.aiUsage)}%</span>`:''}
+
+        ${req.deadline?`<span class="tag">Due: ${req.deadline}</span>`:''}
+
+        ${req.assignedAgentId?`<span class="tag" style="color:var(--success);border-color:rgba(34,197,94,0.3);">✓ Assigned</span>`:''}
+
+        <div class="inbox-card-actions">
+
+          <button class="btn btn-ghost" onclick="openModal('${req.id}')">View</button>
+
+          ${req.status==='submitted'?`<button class="btn btn-gold" onclick="acceptRequest('${req.id}')">Accept</button>`:''}
+
+          <button class="btn btn-blue" onclick="openAssign('${req.id}')">Assign Agent</button>
+
+          ${req.status!=='rejected'&&req.status!=='completed'?`<button class="btn btn-red" onclick="openRejectModal('${req.id}')">Reject</button>`:''}
+
+        </div>
+
+      </div>
+
+    </div>`).join('');
+
+}
+
+
+
+// ── RECENT TABLE ──
+
+function renderRecentTable() {
+
+  const body = document.getElementById('dash-recent');
+
+  body.innerHTML = state.requests.slice(0,8).map(req=>`
+
+    <tr onclick="openModal('${req.id}')">
+
+      <td style="color:var(--text-3);">${req.requestId||req.id.slice(0,8)}</td>
+
+      <td style="font-weight:600;">${escHtml(req.projectTitle||'—')}</td>
+
+      <td style="color:var(--text-2);">${escHtml(req.clientName||req.clientEmail||'—')}</td>
+
+      <td>${SERVICE_LABELS[req.services?.[0]]||req.services?.[0]||'—'}</td>
+
+      <td>${badge(req.status)}</td>
+
+      <td style="color:var(--text-3);font-size:0.78rem;">${fmtDate(req.submittedAt)}</td>
+
+    </tr>`).join('');
+
+}
+
+
+
+// ── AGENTS ──
+
+function renderAgents(areaFilter) {
+
+  const grid = document.getElementById('agents-grid');
+
+  let agents = state.agents;
+
+  if (areaFilter !== 'all') agents = agents.filter(a=>(a.areas||[]).includes(areaFilter));
+
+  if (!agents.length) {
+
+    grid.innerHTML = '<div style="color:var(--text-3);padding:2rem;grid-column:1/-1;text-align:center;">No agents in this category.</div>';
+
+    return;
+
+  }
+
+  grid.innerHTML = agents.map(agent => {
+
+    const init = (agent.name||'A').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+
+    const stars = '⭐'.repeat(Math.round(agent.rating||0)) + '☆'.repeat(5-Math.round(agent.rating||0));
+
+    const areas = (agent.areas||[]).map(a=>`<span class="area-chip">${SERVICE_LABELS[a]||a}</span>`).join('');
+
+    const assigned = (agent.assignedCount||0);
+
+    const completed = (agent.completedCount||0);
+    const unreadMessages = agent.messageCount||0;
+    const totalMessages = agent.messageTotal||0;
+
+    return `<div class="agent-card" onclick="openAgentProfile('${agent.id}')">
+
+      <div class="agent-status"><div class="status-online"><div class="status-online-dot"></div>Active</div></div>
+
+      <div class="agent-card-top">
+
+        <div class="agent-avatar">${agent.photoURL?`<img src="${agent.photoURL}" alt="avatar"/>`:`<span>${init}</span>`}</div>
+
+        <div>
+
+          <div class="agent-name">${escHtml(agent.name||'Unknown')}</div>
+
+          <div class="agent-email">${escHtml(agent.email||'')}</div>
+
+          <div style="font-size:0.8rem;margin-top:4px;">${stars}</div>
+
+        </div>
+
+      </div>
+
+      <div class="agent-areas">${areas}</div>
+
+      <div class="agent-stats">
+
+        <div class="agent-stat"><div class="agent-stat-val">${assigned}</div><div class="agent-stat-lab">Assigned</div></div>
+
+        <div class="agent-stat"><div class="agent-stat-val">${completed}</div><div class="agent-stat-lab">Completed</div></div>
+
+        <div class="agent-stat agent-stat-messages"><div class="agent-stat-val">${totalMessages}</div><div class="agent-stat-lab">Messages</div>${unreadMessages?`<span class="agent-message-pill">${unreadMessages}</span>`:''}</div>
+
+        <div class="agent-stat"><div class="agent-stat-val">${(agent.rating||0).toFixed(1)}</div><div class="agent-stat-lab">Rating</div></div>
+
+      </div>
+
+      <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
+
+        <button class="btn btn-gold" style="flex:1;font-size:0.75rem;padding:8px;" onclick="event.stopPropagation();openAssignToAgent('${agent.id}')">Assign Work</button>
+
+        <button class="btn btn-ghost" style="font-size:0.75rem;padding:8px 12px;" onclick="event.stopPropagation();openAgentMessagePicker('${agent.id}')">Messages</button>
+
+        <button class="btn btn-ghost" style="font-size:0.75rem;padding:8px 12px;" onclick="event.stopPropagation();openChat('${agent.id}')">Chat</button>
+
+      </div>
+
+    </div>`;
+
+  }).join('');
+
+}
+
+
+
+window.filterAgents = function(area, btn) {
+
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+
+  btn.classList.add('active');
+
+  renderAgents(area);
+
+};
+
+
+
+// ── AGENT PROFILE MODAL ──
+
+window.openAgentProfile = async function(agentId) {
+
+  const agent = state.agents.find(a=>a.id===agentId);
+
+  if (!agent) return;
+
+  state.selectedAgentId = agentId;
+
+  const init = (agent.name||'A').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+
+  const assigned = (agent.assignedWork||[]);
+
+  const workItems = assigned.length
+
+    ? assigned.map(w=>`<div class="work-item"><div class="work-item-title">${escHtml(w.title||'Work')}</div><div class="work-item-meta">${badge(w.status||'in_progress')} · ${w.assignedAt||'—'}</div></div>`).join('')
+
+    : '<div style="color:var(--text-3);font-size:0.85rem;">No work assigned yet.</div>';
+
+
+
+  const ratingStars = [1,2,3,4,5].map(n=>`<span class="star" onclick="rateAgent('${agentId}',${n})" title="${n} star">${n<=(agent.rating||0)?'⭐':'☆'}</span>`).join('');
+
+
+
+  document.getElementById('agent-modal-content').innerHTML = `
+
+    <div class="profile-header">
+
+      <div class="profile-avatar-lg">${agent.photoURL?`<img src="${agent.photoURL}" alt="avatar"/>`:`<span>${init}</span>`}</div>
+
+      <div style="flex:1;">
+
+        <div class="profile-name">${escHtml(agent.name||'Agent')}</div>
+
+        <div class="profile-sub">${escHtml(agent.email||'')} · ${escHtml(agent.phone||'—')}</div>
+
+        <div class="profile-sub">WhatsApp: ${escHtml(agent.whatsapp||'—')}</div>
+
+      </div>
+
+      <button class="modal-close" onclick="closeAgentModal()">✕</button>
+
+    </div>
+
+    <div class="profile-stats-row">
+
+      <div class="ps"><div class="ps-val">${agent.assignedCount||0}</div><div class="ps-lab">Assigned</div></div>
+
+      <div class="ps"><div class="ps-val">${agent.completedCount||0}</div><div class="ps-lab">Completed</div></div>
+
+      <div class="ps"><div class="ps-val">₹${(agent.totalIncome||0).toLocaleString('en-IN')}</div><div class="ps-lab">Income</div></div>
+
+      <div class="ps"><div class="ps-val">${(agent.rating||0).toFixed(1)}</div><div class="ps-lab">Rating</div></div>
+
+    </div>
+
+    <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);">
+
+      <div class="detail-label" style="margin-bottom:0.5rem;">Set Rating</div>
+
+      <div class="stars">${ratingStars}</div>
+
+    </div>
+
+    <div class="profile-body">
+
+      <div class="profile-col">
+
+        <div style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;margin-bottom:1rem;">Assigned Work</div>
+
+        ${workItems}
+
+        <div style="margin-top:1rem;display:flex;gap:0.75rem;">
+
+          <button class="btn btn-gold" onclick="openAssignToAgent('${agentId}')">Assign New Work</button>
+
+          <button class="btn btn-ghost" onclick="openChat('${agentId}')">Open Chat</button>
+
+        </div>
+
+      </div>
+
+      <div class="profile-col">
+
+        <div style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;margin-bottom:1rem;">Details</div>
+
+        <div class="detail-row"><div class="detail-label">Areas of Work</div><div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem;">${(agent.areas||[]).map(a=>`<span class="area-chip">${SERVICE_LABELS[a]||a}</span>`).join('')}</div></div>
+
+        <div class="detail-row two">
+
+          <div><div class="detail-label">Joined</div><div class="detail-value">${fmtDateStr(agent.createdAt)}</div></div>
+
+          <div><div class="detail-label">Status</div><div class="detail-value">${badge(agent.status==='active'?'approved':'submitted')}</div></div>
+
+        </div>
+
+        <div class="detail-row"><div class="detail-label">About / Bio</div><div class="detail-desc">${escHtml(agent.bio||'No bio provided.')}</div></div>
+
+        <div style="margin-top:1.25rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+
+          ${agent.status!=='suspended'?`<button class="btn btn-red" onclick="suspendAgent('${agentId}')">Suspend Agent</button>`:`<button class="btn btn-gold" onclick="reactivateAgent('${agentId}')">Reactivate</button>`}
+
+        </div>
+
+      </div>
+
+    </div>`;
+
+
+
+  document.getElementById('agent-modal-overlay').classList.add('open');
+
+};
+
+
+
+window.closeAgentModal = () => document.getElementById('agent-modal-overlay').classList.remove('open');
+
+window.handleAgentOverlayClick = e => { if (e.target===document.getElementById('agent-modal-overlay')) closeAgentModal(); };
+
+
+
+window.rateAgent = async function(agentId, rating) {
+
+  await updateDoc(doc(agentDb,'agents',agentId), { rating });
+
+  showToast(`Agent rated ${rating}/5 ⭐`, 'success');
+
+  openAgentProfile(agentId); // refresh
+
+};
+
+
+
+window.suspendAgent = async function(agentId) {
+
+  await updateDoc(doc(agentDb,'agents',agentId), { status:'suspended' });
+
+  closeAgentModal();
+
+  showToast('Agent suspended.', 'error');
+
+};
+
+window.reactivateAgent = async function(agentId) {
+
+  await updateDoc(doc(agentDb,'agents',agentId), { status:'active' });
+
+  closeAgentModal();
+
+  showToast('Agent reactivated.', 'success');
+
+};
+
+
+
+// ── ASSIGN WORK ──
+
+window.openAssign = function(requestId) {
+
+  state.assignRequestId = requestId;
+
+  state.selectedAgentId = null;
+
+  buildAssignBody();
+
+  document.getElementById('assign-overlay').classList.add('open');
+
+};
+
+window.openAssignToAgent = function(agentId) {
+
+  state.selectedAgentId = agentId;
+
+  state.assignRequestId = null;
+
+  buildAssignBody();
+
+  document.getElementById('assign-overlay').classList.add('open');
+
+};
+
+window.closeAssign = () => document.getElementById('assign-overlay').classList.remove('open');
+
+window.handleAssignOverlayClick = e => { if (e.target===document.getElementById('assign-overlay')) closeAssign(); };
+
+
+
+function buildAssignBody() {
+
+  const body = document.getElementById('assign-body');
+
+  const reqOptions = state.requests
+
+    .filter(r=>!r.assignedAgentId && r.status!=='rejected' && r.status!=='completed')
+
+    .map(r=>`<option value="${r.id}" ${state.assignRequestId===r.id?'selected':''}>${r.requestId||r.id.slice(0,8)} — ${escHtml(r.projectTitle||'Untitled')}</option>`)
+
+    .join('');
+
+  const agentOptions = state.agents
+
+    .filter(a=>a.status!=='suspended')
+
+    .map(a=>`<option value="${a.id}" ${state.selectedAgentId===a.id?'selected':''}>${escHtml(a.name||a.id)} — ${(a.areas||[]).map(x=>SERVICE_LABELS[x]||x).join(', ')}</option>`)
+
+    .join('');
+
+
+
+  body.innerHTML = `
+
+    <div class="detail-row">
+
+      <div class="detail-label">Select Request</div>
+
+      <select class="field-select" id="assign-req">${reqOptions||'<option>No open requests</option>'}</select>
+
+    </div>
+
+    <div class="detail-row">
+
+      <div class="detail-label">Select Agent</div>
+
+      <select class="field-select" id="assign-agent">${agentOptions||'<option>No agents registered</option>'}</select>
+
+    </div>
+
+    <div class="detail-row">
+
+      <div class="detail-label">Admin Message to Agent</div>
+
+      <textarea class="field-textarea" id="assign-msg" placeholder="Instructions, context, or special notes for the agent…"></textarea>
+
+    </div>
+
+    <div class="detail-row">
+
+      <div class="detail-label">Enable Chat for This Assignment</div>
+
+      <select class="field-select" id="assign-chat">
+
+        <option value="yes">Yes — allow agent to chat with admin</option>
+
+        <option value="no">No — no chat for this assignment</option>
+
+      </select>
+
+    </div>
+
+    <div class="modal-actions">
+
+      <button class="btn btn-gold" onclick="confirmAssign()">Assign Work →</button>
+
+      <button class="btn btn-ghost" onclick="closeAssign()">Cancel</button>
+
+    </div>`;
+
+}
+
+
+
+window.confirmAssign = async function() {
+
+  const reqId   = document.getElementById('assign-req').value;
+
+  const agentId = document.getElementById('assign-agent').value;
+
+  const msg     = document.getElementById('assign-msg').value.trim();
+
+  const chatOn  = document.getElementById('assign-chat').value === 'yes';
+
+  if (!reqId||!agentId) { showToast('Select both a request and an agent.','error'); return; }
+
+
+
+  const req   = state.requests.find(r=>r.id===reqId);
+
+  const agent = state.agents.find(a=>a.id===agentId);
+
+  if (!req||!agent) return;
+
+
+
+  const now = new Date().toISOString();
+
+
+
+  // 1. Update request in adminDb
+
+  await updateDoc(doc(adminDb,'requests',reqId), {
+
+    assignedAgentId: agentId,
+
+    assignedAgentName: agent.name||'',
+
+    status: 'in_progress',
+
+    statusHistory: [...(req.statusHistory||[]), { status:'in_progress', note:`Assigned to agent ${agent.name||agentId}.`, timestamp:now, by:'admin' }],
+
+    updatedAt: serverTimestamp()
+
+  });
+
+
+
+  // 2. Write assignment to agentDb
+
+  const assignmentData = {
+
+    requestId:    req.id,
+
+    requestRef:   req.requestId || req.id,
+
+    title:        req.projectTitle || 'Untitled',
+
+    description:  req.description || '',
+
+    services:     req.services || [],
+
+    attachments:  req.attachments || [],
+
+    clientName:   req.clientName || '',
+
+    clientEmail:  req.clientEmail || '',
+
+    budget:       req.budget || null,
+
+    budgetCurrency: req.budgetCurrency || 'INR',
+
+    deadline:     req.deadline || null,
+
+    adminMessage: msg,
+
+    chatEnabled:  chatOn,
+
+    status:       'in_progress',
+
+    assignedAt:   now,
+
+    completedAt:  null
+
+  };
+
+  await setDoc(doc(agentDb, `agents/${agentId}/assignments/${reqId}`), assignmentData);
+
+
+
+  // 3. Update agent stats
+
+  const aRef = doc(agentDb,'agents',agentId);
+
+  const aSnap = await getDoc(aRef);
+
+  const aData = aSnap.data()||{};
+
+  const existingWork = aData.assignedWork || [];
+
+  await updateDoc(aRef, {
+
+    assignedCount: (aData.assignedCount||0)+1,
+
+    assignedWork: [...existingWork, { title:req.projectTitle||'Untitled', status:'in_progress', assignedAt: now.split('T')[0], requestId:req.id }]
+
+  });
+
+
+
+  // 4. Notify agent
+
+  await addDoc(collection(agentDb,`agents/${agentId}/notifications`), {
+
+    type:'assignment', message:`New work assigned: "${req.projectTitle||'Untitled'}"`, requestId:req.id,
+
+    adminMessage: msg, timestamp: serverTimestamp(), read:false
+
+  });
+
+
+
+  // 5. Notify client
+
+  if (req.clientUid) await notifyClient(req.clientUid, req.requestId||req.id, `Work on your project "${req.projectTitle}" has started!`, 'gold', req.id);
+
+
+
+  closeAssign();
+
+  closeAgentModal();
+
+  showToast(`Work assigned to ${agent.name||'agent'}!`, 'success');
+
+};
+
+
+
+// ── CHAT ──
+
+window.openChat = function(agentId, assignId = null) {
+
+  state.currentChatAgentId = agentId;
+  state.currentChatAssignId = assignId || null;
+
+  const agent = state.agents.find(a=>a.id===agentId);
+  const agentName = agent?.name || 'Agent';
+  const threadLabel = state.currentChatAssignId ? getChatThreadTitle(agent, state.currentChatAssignId) : 'General Chat';
+
+
+
+  // Show in a toast-like overlay for now (simple approach)
+
+  const existing = document.getElementById('chat-overlay');
+
+  if (existing) existing.remove();
+
+
+
+  const chatDiv = document.createElement('div');
+
+  chatDiv.id = 'chat-overlay';
+
+  chatDiv.style.cssText = 'position:fixed;bottom:2rem;right:2rem;width:360px;background:var(--bg-card);border:1px solid var(--border-hover);border-radius:20px;z-index:800;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.5);';
+
+  chatDiv.innerHTML = `
+
+    <div style="padding:1rem 1.25rem;background:var(--bg-3);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+
+      <div style="display:flex;align-items:center;gap:0.75rem;flex:1;">
+
+        <div style="font-family:var(--font-display);font-weight:700;font-size:0.88rem;">Chat — ${escHtml(agentName)} · ${escHtml(threadLabel)}</div>
+
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--text-3);" id="chat-status-dot"></span>
+
+        <span style="font-size:0.65rem;color:var(--text-3);" id="chat-status-text">Offline</span>
+
+      </div>
+
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <button class="btn btn-ghost" style="font-size:0.75rem;padding:0 0.9rem;" onclick="confirmClearAgentChat('${agentId}')">Clear</button>
+        <button onclick="document.getElementById('chat-overlay').remove()" style="background:none;border:none;color:var(--text-2);cursor:pointer;font-size:1rem;">✕</button>
+      </div>
+
+    </div>
+
+    <div class="chat-panel" style="height:320px;padding:1rem;">
+
+      <div class="chat-messages" id="chat-msgs" style="height:220px;"></div>
+
+      <div class="chat-input-row">
+
+        <input class="chat-input" id="chat-input" placeholder="Type message…" onkeydown="if(event.key==='Enter')sendAdminChat()"/>
+
+        <button class="btn btn-gold" style="padding:8px 14px;font-size:0.78rem;" onclick="sendAdminChat()">Send</button>
+
+      </div>
+
+    </div>`;
+
+  document.body.appendChild(chatDiv);
+
+
+
+  // Listen to agent's online status in real-time
+
+  if (state.statusListeners) {
+
+    if (state.statusListeners[agentId]) state.statusListeners[agentId]();
+
+  } else {
+
+    state.statusListeners = {};
+
+  }
+
+  
+
+  state.statusListeners[agentId] = onSnapshot(
+
+    doc(agentDb, 'agents', agentId),
+
+    snap => {
+
+      if (!snap.exists()) return;
+
+      const agentStatus = snap.data();
+
+      const statusDot = document.getElementById('chat-status-dot');
+
+      const statusText = document.getElementById('chat-status-text');
+
+      if (!statusDot || !statusText) return;
+
+      
+
+      const isOnline = agentStatus?.isOnline || false;
+
+      const lastActive = agentStatus?.lastActive ? new Date(agentStatus.lastActive.toDate?.() || agentStatus.lastActive) : null;
+
+      
+
+      statusDot.style.background = isOnline ? 'var(--success)' : 'var(--error)';
+
+      statusText.textContent = isOnline ? 'Online' : 'Offline';
+
+      statusText.style.color = isOnline ? 'var(--success)' : 'var(--text-3)';
+
+    }
+
+  );
+
+
+
+  // Listen for chat messages
+
+  if (state.chatListeners[agentId]) state.chatListeners[agentId]();
+
+  state.chatListeners[agentId] = onSnapshot(
+
+    query(collection(agentDb,`agents/${agentId}/chat`), orderBy('timestamp','asc')),
+
+    snap => {
+
+      const msgs = document.getElementById('chat-msgs');
+
+      if (!msgs) return;
+
+      const filteredDocs = snap.docs.filter(d => {
+        const m = d.data();
+        const msgAssign = m.assignId ?? null;
+        if (typeof state.currentChatAssignId === 'undefined') return true;
+        return state.currentChatAssignId === msgAssign;
+      });
+
+      msgs.innerHTML = filteredDocs.map(d=>{
+
+        const m = d.data();
+
+        const isAdmin = m.sender==='admin';
+
+        return `<div class="chat-msg ${isAdmin?'from-admin':'from-agent'}">
+
+          <div class="chat-msg-sender">${isAdmin?'Admin':escHtml(agentName)}</div>
+
+          ${escHtml(m.text||'')}
+
+        </div>`;
+
+      }).join('');
+
+      msgs.scrollTop = msgs.scrollHeight;
+
+    }
+
+  );
+
+  markAgentChatRead(agentId, state.currentChatAssignId);
+
+};
+
+
+
+window.sendAdminChat = async function(agentId) {
+
+  const targetAgentId = agentId || state.currentChatAgentId;
+  const assignId = state.currentChatAssignId || null;
+  const input = document.getElementById('chat-input');
+  const text  = input?.value.trim();
+  if (!text || !targetAgentId) return;
+  input.value = '';
+
+  await addDoc(collection(agentDb,`agents/${targetAgentId}/chat`), {
+    sender:'admin', text, timestamp: serverTimestamp(), assignId, read: false
+  });
+};
+
+
+
+// ── REQUEST MODAL ──
+
+window.openModal = function(id) {
+
+  const req = state.requests.find(r=>r.id===id);
+
+  if (!req) return;
+
+  document.getElementById('modal-title').textContent = req.projectTitle||'Request Details';
+
+
+
+  const attHtml = (req.attachments||[]).length ? `
+
+    <div class="detail-row">
+
+      <div class="detail-label">Attachments (${req.attachments.length})</div>
+
+      <div class="attachments-grid">${req.attachments.map(a=>{
+
+        const ext=(a.name||'').split('.').pop().toLowerCase();
+
+        const isVid=['mp4','mov','webm','ogg'].includes(ext);
+
+        const isImg=['jpg','jpeg','png','gif','webp','svg'].includes(ext);
+
+        return `<div class="att-card">
+
+          ${isVid?`<video controls muted playsinline src="${a.url}" style="width:100%;height:100px;object-fit:cover;"></video>`:isImg?`<img src="${a.url}" alt="${escHtml(a.name)}" loading="lazy"/>`:`<div style="height:100px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;">📄</div>`}
+
+          <div class="att-card-name">${escHtml(a.name||'File')}</div>
+
+          <a href="${a.url}" target="_blank" rel="noopener">Open ↗</a>
+
+        </div>`;
+
+      }).join('')}</div></div>` : '';
+
+
+
+  document.getElementById('modal-left').innerHTML = `
+
+    <div class="detail-row two">
+
+      <div><div class="detail-label">Request ID</div><div class="detail-value">${req.requestId||req.id}</div></div>
+
+      <div><div class="detail-label">Status</div><div class="detail-value">${badge(req.status)}</div></div>
+
+    </div>
+
+    <div class="detail-row two">
+
+      <div><div class="detail-label">Client</div><div class="detail-value">${escHtml(req.clientName||'—')}</div></div>
+
+      <div><div class="detail-label">Email</div><div class="detail-value">${escHtml(req.clientEmail||'—')}</div></div>
+
+    </div>
+
+    <div class="detail-row two">
+
+      <div><div class="detail-label">Service</div><div class="detail-value">${SERVICE_LABELS[req.services?.[0]]||req.services?.[0]||'—'}</div></div>
+
+      <div><div class="detail-label">Submitted</div><div class="detail-value">${fmtDate(req.submittedAt)}</div></div>
+
+    </div>
+
+    <div class="detail-row two">
+
+      <div><div class="detail-label">Budget</div><div class="detail-value">${req.budget?(req.budgetCurrency||'INR')+' '+Number(req.budget).toLocaleString('en-IN'):'Not set'}</div></div>
+
+      <div><div class="detail-label">Deadline</div><div class="detail-value">${req.deadline||'None'}</div></div>
+
+    </div>
+
+    <div class="detail-row two">
+
+      <div><div class="detail-label">AI Usage</div><div class="detail-value">${req.aiUsage?`${Number(req.aiUsage)}%`:'Not set'}</div></div>
+
+      <div><div class="detail-label">Country</div><div class="detail-value">${escHtml(req.country||'—')}</div></div>
+
+    </div>
+
+    ${req.assignedAgentName?`<div class="detail-row"><div class="detail-label">Assigned Agent</div><div class="detail-value" style="color:var(--success);">${escHtml(req.assignedAgentName)}</div></div>`:''}
+
+    <div class="detail-row"><div class="detail-label">Description</div><div class="detail-desc">${escHtml(req.description||'—')}</div></div>
+
+    ${attHtml}`;
+
+
+
+  const histHtml = (req.statusHistory||[]).slice().reverse().map(h=>`
+
+    <div class="tl-item">
+
+      <div class="tl-meta"><span>${STATUS_META[h.status]?.[1]||h.status}</span><span>${h.by||'system'}</span><span>${fmtDateStr(h.timestamp)}</span></div>
+
+      <div class="tl-note">${escHtml(h.note||'Status updated')}</div>
+
+    </div>`).join('');
+
+
+
+  document.getElementById('modal-right').innerHTML = `
+
+    <div class="detail-row">
+
+      <div class="detail-label">Update Status</div>
+
+      <select class="field-select" id="modal-status">${Object.entries(STATUS_META).map(([v,[,l]])=>`<option value="${v}" ${req.status===v?'selected':''}>${l}</option>`).join('')}</select>
+
+    </div>
+
+    <div class="detail-row">
+
+      <div class="detail-label">Preview URL</div>
+
+      <input class="field-input" id="modal-preview" value="${escHtml(req.previewUrl||'')}" placeholder="https://…"/>
+
+    </div>
+
+    <div class="detail-row">
+
+      <div class="detail-label">Payment Amount (INR)</div>
+
+      <input class="field-input" type="number" id="modal-payment" value="${req.paymentAmount||0}" min="0"/>
+
+    </div>
+
+    <div class="detail-row">
+
+      <div class="detail-label">Admin Notes</div>
+
+      <textarea class="field-textarea" id="modal-notes">${escHtml(req.adminNotes||'')}</textarea>
+
+    </div>
+
+    <div class="modal-actions">
+
+      <button class="btn btn-gold" onclick="saveModalChanges('${req.id}')">Save Changes</button>
+
+      <button class="btn btn-blue" onclick="openAssign('${req.id}')">Assign Agent</button>
+
+      <button class="btn btn-red" onclick="openRejectModal('${req.id}')">Reject</button>
+
+    </div>
+
+    <div style="margin-top:1.5rem;font-family:var(--font-display);font-weight:700;font-size:0.88rem;margin-bottom:0.75rem;">Status History</div>
+
+    <div class="timeline">${histHtml||'<div style="color:var(--text-3);font-size:0.82rem;">No history yet.</div>'}</div>`;
+
+
+
+  document.getElementById('modal-overlay').classList.add('open');
+
+};
+
+
+
+window.handleOverlayClick = e => { if (e.target===document.getElementById('modal-overlay')) closeModal(); };
+
+window.closeModal = () => document.getElementById('modal-overlay').classList.remove('open');
+
+
+
+window.saveModalChanges = async function(id) {
+
+  const status     = document.getElementById('modal-status').value;
+
+  const previewUrl = document.getElementById('modal-preview').value.trim();
+
+  const payment    = parseFloat(document.getElementById('modal-payment').value)||0;
+
+  const notes      = document.getElementById('modal-notes').value.trim();
+
+  const req        = state.requests.find(r=>r.id===id);
+
+  if (!req) return;
+
+  const newHistory = [...(req.statusHistory||[])];
+
+  if (status!==req.status) newHistory.push({ status, note:`Status changed to ${STATUS_META[status]?.[1]||status} by admin.`, timestamp:new Date().toISOString(), by:'admin' });
+
+  await updateDoc(doc(adminDb,'requests',id),{ status, previewUrl, paymentAmount:payment, adminNotes:notes, statusHistory:newHistory, updatedAt:serverTimestamp() });
+
+  if (status!==req.status && req.clientUid) {
+
+    const msgs = { under_review:`Your request "${req.projectTitle}" is now under review.`, in_progress:`Work has started on "${req.projectTitle}".`, preview_sent:`Your preview is ready for "${req.projectTitle}". Check the preview link!`, approved:`"${req.projectTitle}" has been approved!`, completed:`"${req.projectTitle}" is complete. Final files are on the way!` };
+
+    if (msgs[status]) await notifyClient(req.clientUid, req.requestId||req.id, msgs[status], 'gold', req.id);
+
+  }
+
+  closeModal();
+
+  showToast('Changes saved!','success');
+
+};
+
+
+
+// ── ACCEPT / REJECT ──
+
+window.acceptRequest = async function(id) {
+
+  const req = state.requests.find(r=>r.id===id);
+
+  if (!req) return;
+
+  const nh = [...(req.statusHistory||[]),{status:'under_review',note:'Request accepted.',timestamp:new Date().toISOString(),by:'admin'}];
+
+  await updateDoc(doc(adminDb,'requests',id),{status:'under_review',statusHistory:nh,updatedAt:serverTimestamp()});
+
+  if (req.clientUid) await notifyClient(req.clientUid, req.requestId||req.id, `Your request "${req.projectTitle}" has been accepted.`,'gold',req.id);
+
+  showToast('Request accepted!','success');
+
+};
+
+
+
+window.openRejectModal = id => { state.rejectId=id; document.getElementById('reject-reason').value=''; document.getElementById('reject-overlay').classList.add('open'); };
+
+window.closeRejectModal = () => document.getElementById('reject-overlay').classList.remove('open');
+
+
+
+window.confirmReject = async function() {
+
+  const id  = state.rejectId;
+
+  const req = state.requests.find(r=>r.id===id);
+
+  if (!req) return;
+
+  const reason = document.getElementById('reject-reason').value.trim();
+
+  const note   = reason?`Rejected: ${reason}`:'Request rejected by admin.';
+
+  const nh     = [...(req.statusHistory||[]),{status:'rejected',note,timestamp:new Date().toISOString(),by:'admin'}];
+
+  await updateDoc(doc(adminDb,'requests',id),{status:'rejected',statusHistory:nh,updatedAt:serverTimestamp()});
+
+  if (req.clientUid) await notifyClient(req.clientUid,req.requestId||req.id,`Your request "${req.projectTitle}" was rejected.${reason?' Reason: '+reason:''}`,'error',req.id);
+
+  closeRejectModal(); closeModal();
+
+  showToast('Request rejected — client notified.','error');
+
+};
+
+
+
+// ── NOTIFY CLIENT ──
+
+async function notifyClient(uid, requestId, message, type, projectId) {
+
+  try {
+
+    await addDoc(collection(adminDb,`users/${uid}/notifications`),{type,message,requestId,projectId:projectId||'',timestamp:serverTimestamp(),read:false});
+
+  } catch(e){ console.error('Notify client failed:',e); }
+
+}
+
+
+
+// ── CHARTS ──
+
+function renderCharts() {
+
+  buildBarChart(buildMonthCounts(state.requests, state.period==='1y'?12:6), 'dash-bar');
+
+  const sc={};
+
+  state.requests.forEach(r=>r.services?.forEach(s=>sc[s]=(sc[s]||0)+1));
+
+  buildDonut(sc,'dash-donut','dash-donut-legend');
+
+}
+
+
+
+window.setPeriod = function(btn,period) {
+
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.toggle('active',b===btn));
+
+  state.period=period; renderCharts();
+
+};
+
+
+
+function renderAnalytics() {
+
+  const r=state.requests, total=r.length;
+
+  const completed=r.filter(x=>x.status==='completed').length;
+
+  const rejected=r.filter(x=>x.status==='rejected').length;
+
+  const thisMonth=r.filter(x=>{
+
+    if(!x.submittedAt?.seconds)return false;
+
+    const d=new Date(x.submittedAt.seconds*1000),n=new Date();
+
+    return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();
+
+  }).length;
+
+  const budgets=r.filter(x=>x.budget>0);
+
+  const avgBudget=budgets.length?Math.round(budgets.reduce((s,x)=>s+(x.budget||0),0)/budgets.length):0;
+
+  const sc={}; r.forEach(x=>x.services?.forEach(s=>sc[s]=(sc[s]||0)+1));
+
+  const top=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];
+
+  document.getElementById('a-completion').textContent=total?Math.round((completed/total)*100)+'%':'0%';
+
+  document.getElementById('a-total').textContent=total;
+
+  document.getElementById('a-top-service').textContent=top?(SERVICE_LABELS[top[0]]||top[0]):'—';
+
+  document.getElementById('a-avg-budget').textContent=avgBudget?'₹'+avgBudget.toLocaleString('en-IN'):'—';
+
+  document.getElementById('a-reject-rate').textContent=total?Math.round((rejected/total)*100)+'%':'0%';
+
+  document.getElementById('a-this-month').textContent=thisMonth;
+
+  buildBarChart(buildMonthCounts(r,12),'analytics-bar');
+
+  buildDonut(sc,'analytics-donut','analytics-donut-legend');
+
+}
+
+
+
+function buildMonthCounts(requests, months) {
+
+  const result=[];
+
+  for(let i=months-1;i>=0;i--){
+
+    const d=new Date(); d.setMonth(d.getMonth()-i);
+
+    const label=d.toLocaleString('default',{month:'short'});
+
+    const count=requests.filter(r=>{
+
+      if(!r.submittedAt?.seconds)return false;
+
+      const rd=new Date(r.submittedAt.seconds*1000);
+
+      return rd.getMonth()===d.getMonth()&&rd.getFullYear()===d.getFullYear();
+
+    }).length;
+
+    result.push({month:label,val:count});
+
+  }
+
+  return result;
+
+}
+
+function buildBarChart(data, id) {
+
+  const max=Math.max(...data.map(d=>d.val),1);
+
+  const el=document.getElementById(id); if(!el)return;
+
+  el.innerHTML=data.map(d=>`<div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="height:${Math.max(4,Math.round((d.val/max)*100))}%"></div></div><div class="bar-label">${d.month}</div></div>`).join('');
+
+}
+
+function buildDonut(counts,svgId,legendId) {
+
+  const svg=document.getElementById(svgId),legend=document.getElementById(legendId);
+
+  if(!svg||!legend)return;
+
+  svg.querySelectorAll('circle.seg').forEach(e=>e.remove());
+
+  const total=Object.values(counts).reduce((s,v)=>s+v,0)||1;
+
+  const r=48,circ=2*Math.PI*r; let offset=0;
+
+  legend.innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([svc,cnt],i)=>{
+
+    const color=COLORS[i%COLORS.length],pct=cnt/total;
+
+    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+
+    circle.classList.add('seg');
+
+    circle.setAttribute('cx','60');circle.setAttribute('cy','60');circle.setAttribute('r',String(r));
+
+    circle.setAttribute('fill','none');circle.setAttribute('stroke',color);circle.setAttribute('stroke-width','16');
+
+    circle.setAttribute('stroke-dasharray',`${pct*circ} ${circ-pct*circ}`);
+
+    circle.setAttribute('stroke-dashoffset',String(-offset*circ));
+
+    svg.appendChild(circle); offset+=pct;
+
+    return `<div class="legend-item"><span class="legend-dot" style="background:${color}"></span><span class="legend-label">${SERVICE_LABELS[svc]||svc}</span><span class="legend-val">${cnt}</span></div>`;
+
+  }).join('');
+
+}
+
+
+
+// ── SECTION SWITCH ──
+
+window.switchSection = function(name,btn) {
+
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+
+  document.getElementById('sec-'+name).classList.add('active');
+
+  document.querySelectorAll('.nav-item[data-sec]').forEach(b=>b.classList.remove('active'));
+
+  if(btn)btn.classList.add('active');
+
+  const titles={dashboard:'Dashboard',inbox:'Inbox',agents:'Agents',analytics:'Analytics',completed:'Completed Works'};
+
+  document.getElementById('topbar-title').textContent=titles[name]||name;
+
+};
+
+
+
+window.adminSignOut = async function() { await signOut(adminAuth); localStorage.removeItem('criteria-admin-auth'); window.location.href='admin-login.html'; };
+
+window.openChangeCredentials = () => window.location.href='admin-login.html?change=1';
+
+
+
+window.showToast = function(msg, type='gold') {
+
+  const layer=document.getElementById('toast-layer');
+
+  const t=document.createElement('div');
+
+  t.className=`toast ${type}`;
+
+  t.innerHTML=`<span class="toast-dot"></span>${msg}`;
+
+  layer.appendChild(t);
+
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400);},4000);
+
+};
+
+
+
+function badge(status) { const[cls,label]=STATUS_META[status]||['b-submitted','Unknown']; return `<span class="badge ${cls}"><span class="badge-dot"></span>${label}</span>`; }
+
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function fmtDate(ts){ if(!ts)return'—'; const d=ts.toDate?ts.toDate():new Date(ts.seconds?ts.seconds*1000:ts); return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }
+
+function fmtDateStr(ts){ if(!ts)return'—'; const d=ts?.seconds?new Date(ts.seconds*1000):new Date(ts); return isNaN(d.getTime())?'—':d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }
+
+</script>
+
+</body>
+
+</html>
+
+
+
+
+
